@@ -1,0 +1,349 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  STUDENT
+  CONTENT_ADMIN
+  FINANCE_ADMIN
+  SUPPORT_ADMIN
+  SUPER_ADMIN
+  SYSTEM
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum LedgerType {
+  DEPOSIT
+  GIFT_SENT
+  GIFT_RECEIVED
+  THRIFT_CONTRIBUTION
+}
+
+enum LedgerStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id                 String           @id @default(uuid())
+  fullName           String
+  email              String           @unique
+  googleId           String?          @unique
+  password           String?
+  role               Role             @default(STUDENT)
+  fieldOfStudy       String?          @db.Text
+  avatarUrl          String?
+  bio                String?          @db.Text
+  githubUrl          String?
+  linkedinUrl        String?
+  isPublicProfile    Boolean          @default(true)
+  
+  wallet             Wallet?
+  groupMemberships   GroupMember[]
+  sentGifts          P2PGift[]        @relation("SentGifts")
+  receivedGifts      P2PGift[]        @relation("ReceivedGifts")
+  thriftContributions ThriftContribution[]
+  supportTickets     SupportTicket[]
+  ticketResponses    TicketResponse[]
+  messages           Message[]        // Sent or group messages
+  receivedMessages   Message[]        @relation("ReceivedMessages") // Direct messages support
+  userMemoryProfile  UserMemoryProfile?
+  examDrills         ExamDrill[]
+  personalNotes      PersonalNote[]
+  studySpaces        StudySpace[]
+  activities         UserActivity[]
+  communities        Community[]
+  posts              Post[]
+  comments           Comment[]
+  likes              Like[]
+  profileViews       ProfileView[]    @relation("ProfileOwner")
+  visitors           ProfileView[]    @relation("Visitor")
+
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+}
+
+model Wallet {
+  id          String         @id @default(uuid())
+  userId      String         @unique
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance     Int            @default(0)
+  Ledgers     WalletLedger[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model WalletLedger {
+  id          String       @id @default(uuid())
+  walletId    String
+  wallet      Wallet       @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  tokenAmount Int
+  nairaValue  Float?
+  type        LedgerType
+  status      LedgerStatus @default(COMPLETED)
+  reference   String?      @unique
+  description String?
+  createdAt   DateTime     @default(now())
+}
+
+model P2PGift {
+  id          String   @id @default(uuid())
+  senderId    String
+  sender      User     @relation("SentGifts", fields: [senderId], references: [id])
+  recipientId String
+  recipient   User     @relation("ReceivedGifts", fields: [recipientId], references: [id])
+  amount      Int
+  message     String?
+  createdAt   DateTime @default(now())
+}
+
+model StudyGroup {
+  id           String          @id @default(uuid())
+  name         String
+  description  String?
+  members      GroupMember[]
+  messages     Message[]
+  classWallet  ClassWallet?
+  groupMemory  GroupMemory?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model GroupMember {
+  id        String     @id @default(uuid())
+  groupId   String
+  group     StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime   @default(now())
+
+  @@unique([groupId, userId])
+}
+
+model ClassWallet {
+  id            String               @id @default(uuid())
+  groupId       String               @unique
+  group         StudyGroup           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  balance       Int                  @default(0)
+  contributions ThriftContribution[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+}
+
+model ThriftContribution {
+  id            String      @id @default(uuid())
+  classWalletId String
+  classWallet   ClassWallet @relation(fields: [classWalletId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  amount        Int
+  createdAt     DateTime    @default(now())
+}
+
+model Message {
+  id          String      @id @default(uuid())
+  groupId     String?
+  group       StudyGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId    String?
+  sender      User?       @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  receiverId  String?
+  receiver    User?       @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  isBot       Boolean     @default(false)
+  content     String?     @db.Text
+  mediaUrl    String?
+  mediaType   String?     // 'image' or 'video'
+  createdAt   DateTime    @default(now())
+}
+
+model GroupMemory {
+  id          String     @id @default(uuid())
+  groupId     String     @unique
+  group       StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  summary     String?    @db.Text
+  activeTopic String?
+  updatedAt   DateTime   @updatedAt
+}
+
+model UserMemoryProfile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weaknessAreas  String[]
+  masteredTopics String[]
+  updatedAt      DateTime @updatedAt
+}
+
+model SupportTicket {
+  id          String           @id @default(uuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject     String
+  category    String
+  description String           @db.Text
+  priority    TicketPriority   @default(MEDIUM)
+  status      TicketStatus     @default(OPEN)
+  responses   TicketResponse[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model TicketResponse {
+  id        String        @id @default(uuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  message   String        @db.Text
+  createdAt DateTime      @default(now())
+}
+
+model ExamDrill {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  totalQuestions Int
+  createdAt      DateTime @default(now())
+}
+
+model PersonalNote {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String   @db.Text
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StudySpace {
+  id          String   @id @default(uuid())
+  title       String
+  category    String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savedFeeds  Json?
+  isPublic    Boolean  @default(false)
+  summaryText String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Roadmap {
+  id          String         @id @default(uuid())
+  courseName  String         @unique
+  description String?        @db.Text
+  stages      RoadmapStage[]
+  createdAt   DateTime       @default(now())
+}
+
+model RoadmapStage {
+  id                  String   @id @default(uuid())
+  roadmapId           String
+  roadmap             Roadmap  @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  stageOrder          Int
+  title               String
+  keyTopics           String   @db.Text
+  description         String?  @db.Text
+  youtubeVideoId      String?  @default("")
+  youtubeTitle        String?  @default("")
+  youtubeQuery        String?  @default("")
+  videoSearchKeywords String?  @default("")
+  recommendedChannel  String?  @default("")
+  quiz                Json?
+  videoRecommendation Json?
+  quizQuestions       Json?
+}
+
+model UserActivity {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  type        String
+  course      String
+  xpEarned    Int      @default(100)
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Community {
+  id          String   @id @default(uuid())
+  name        String   @unique // e.g., "Cybersecurity", "Software Engineering"
+  slug        String   @unique
+  description String?
+  members     User[]
+  posts       Post[]
+  createdAt   DateTime @default(now())
+}
+
+model Post {
+  id            String     @id @default(uuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  communityId   String?
+  community     Community? @relation(fields: [communityId], references: [id])
+  title         String?
+  content       String     @db.Text
+  takeaway      String?    @db.Text
+  mediaUrl      String?   
+  mediaType     String?    // "VIDEO" | "IMAGE" | "TEXT"
+  isAiGenerated Boolean    @default(false)
+  isAnonymous   Boolean    @default(false)
+  viralityScore Float      @default(0.0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @default(now()) @updatedAt
+  likesCount    Int        @default(0)
+  commentsCount Int        @default(0)
+  comments      Comment[]
+  likes         Like[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+}
+
+model ProfileView {
+  id             String   @id @default(uuid())
+  profileOwnerId String
+  profileOwner   User     @relation("ProfileOwner", fields: [profileOwnerId], references: [id], onDelete: Cascade)
+  visitorId      String
+  visitor        User     @relation("Visitor", fields: [visitorId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+}

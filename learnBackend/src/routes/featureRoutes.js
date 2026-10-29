@@ -1,0 +1,94 @@
+import express from 'express';
+import { PrismaClient } from '@prisma/client';
+
+const router = express.Router();
+const prisma = new PrismaClient();
+
+// Send Direct Message (Text + Media Attachments)
+router.post('/messages', async (req, res) => {
+  try {
+    const { senderId, receiverId, text, mediaUrl, mediaType } = req.body;
+    const message = await prisma.message.create({
+      data: { senderId, receiverId, content: text, mediaUrl, mediaType }
+    });
+    res.status(201).json(message);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Fetch Conversation Between Two Users
+router.get('/messages/:userId/:peerId', async (req, res) => {
+  try {
+    const { userId, peerId } = req.params;
+    const messages = await prisma.message.findMany({
+      where: {
+        OR: [
+          { senderId: userId, receiverId: peerId },
+          { senderId: peerId, receiverId: userId }
+        ]
+      },
+      orderBy: { createdAt: 'asc' }
+    });
+    res.json(messages);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Record a Profile Visit
+router.post('/profile/visit', async (req, res) => {
+  try {
+    const { profileOwnerId, visitorId } = req.body;
+    if (profileOwnerId === visitorId) {
+      return res.status(400).json({ message: 'Self visit' });
+    }
+    const view = await prisma.profileView.create({
+      data: { profileOwnerId, visitorId }
+    });
+    res.status(201).json(view);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get Profile Visitors
+router.get('/profile/visitors/:userId', async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const visitors = await prisma.profileView.findMany({
+      where: { profileOwnerId: userId },
+      include: { 
+        visitor: { 
+          select: { fullName: true, avatarUrl: true, fieldOfStudy: true } 
+        } 
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 20
+    });
+    res.json(visitors);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Search App Directory Users
+router.get('/users/search', async (req, res) => {
+  try {
+    const { q } = req.query;
+    const users = await prisma.user.findMany({
+      where: {
+        OR: [
+          { fullName: { contains: q, mode: 'insensitive' } },
+          { fieldOfStudy: { contains: q, mode: 'insensitive' } }
+        ]
+      },
+      select: { id: true, fullName: true, avatarUrl: true, fieldOfStudy: true }
+    });
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+export default router;
