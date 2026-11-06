@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import API from '../api/axios';
+import { BookOpen, GraduationCap, Wrench } from 'lucide-react';
 
 const ROLES = [
   {
     id: 'LEARNER',
-    emoji: '📚',
+    icon: BookOpen,
     title: 'Junior Boy',
     description: 'Access AI roadmaps, learn from verified instructors, and grow your skills.',
   },
   {
     id: 'INSTRUCTOR',
-    emoji: '🎓',
+    icon: GraduationCap,
     title: 'Big Boy',
     description: 'Upload your human-crafted roadmaps, mentor learners, and earn Coins.',
   },
   {
     id: 'ELITE_BUILDER',
-    emoji: '🛠️',
+    icon: Wrench,
     title: 'Elite Builder',
     description: 'Create structured roadmaps and study materials for instructors to earn.',
   },
@@ -92,7 +93,7 @@ export default function RoleSelectModal({ onComplete }) {
                   : 'border-slate-700 bg-slate-800 hover:border-slate-500'
               }`}
             >
-              <span className="text-4xl" aria-hidden="true">{role.emoji}</span>
+              <role.icon className="h-10 w-10 text-slate-300" aria-hidden="true" />
               <span className="text-lg font-bold text-white">{role.title}</span>
               <span className="text-xs text-slate-400">{role.description}</span>
             </button>

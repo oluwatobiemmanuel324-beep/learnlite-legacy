@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Paperclip, Video } from 'lucide-react';
+import { Bookmark, Heart, MessageCircle, Paperclip, Send, Video } from 'lucide-react';
 import AdContainer from './ads/AdContainer';
 
 export default function PulseFeed({
@@ -43,7 +43,7 @@ export default function PulseFeed({
             handle: p.handle || `@${(p.author || 'student').toLowerCase().replace(/\s+/g, '_')}`,
             avatar: p.authorAvatar ? (
               <img src={p.authorAvatar} alt="Avatar" className="w-full h-full rounded-full object-cover" />
-            ) : p.isAiGenerated ? '🤖' : (p.author?.[0] || '👤'),
+            ) : (p.author?.[0] || 'L'),
             timeAgo: p.createdAt ? formatTimeAgo(p.createdAt) : 'Just now',
             topic: p.field || p.community?.name || userField || 'Community',
             headline: p.title || p.headline || (p.content ? p.content.slice(0, 70) : 'Knowledge Drop'),
@@ -258,7 +258,7 @@ export default function PulseFeed({
 
                 {post.takeaway && (
                   <div className="border-l-2 border-indigo-500 bg-slate-950/50 p-3 space-y-1">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">💡 Key Takeaway</span>
+                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">Key Takeaway</span>
                     <p className="text-xs text-slate-300 leading-normal">{post.takeaway}</p>
                   </div>
                 )}
@@ -267,7 +267,7 @@ export default function PulseFeed({
                 {post.quiz && (
                   <div className="mt-4 pt-3.5 border-t border-slate-800 space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-xs font-bold text-amber-400 flex items-center gap-1">⚡ Interactive Knowledge Check</span>
+                      <span className="text-xs font-bold text-amber-400 flex items-center gap-1">Interactive Knowledge Check</span>
                       <span className="text-[10px] text-indigo-400 font-semibold">+10 XP</span>
                     </div>
                     <p className="text-xs font-medium text-slate-200">{post.quiz.question}</p>
@@ -324,22 +324,22 @@ export default function PulseFeed({
               <div className="flex items-center justify-between border-t border-slate-800/40 px-4 py-3 text-slate-400">
                 <div className="flex items-center gap-5">
                   <button onClick={() => toggleLike(post.id)} className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-rose-500 transition-colors">
-                    <span className={`text-base ${isLiked ? 'text-rose-500' : ''}`}>{isLiked ? '❤️' : '🤍'}</span>
+                    <Heart size={16} fill={isLiked ? 'currentColor' : 'none'} />
                     <span className="text-xs font-semibold text-slate-300">{post.likes + (isLiked ? 1 : 0)}</span>
                   </button>
 
                   <button className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-indigo-400 transition-colors">
-                    <span className="text-base">💬</span>
+                    <MessageCircle size={16} />
                     <span className="text-xs font-semibold text-slate-300">{post.comments}</span>
                   </button>
 
                   <button onClick={() => alert('Shared to Community Peer Hub!')} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-indigo-400 transition-colors">
-                    <span className="text-base">✈️</span>
+                    <Send size={16} />
                   </button>
                 </div>
 
                 <button onClick={() => toggleSave(post.id)} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-white transition-colors">
-                  <span className="text-base">{isSaved ? '🏷️' : '🔖'}</span>
+                  <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />
                 </button>
               </div>
             </article>

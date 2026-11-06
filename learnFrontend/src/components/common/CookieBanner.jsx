@@ -21,6 +21,9 @@ export default function CookieBanner({ user }) {
         <a href="/privacy" className="ml-1 font-semibold text-indigo-300 underline hover:text-indigo-200">
           Read our privacy policy
         </a>
+        <a href="/terms" className="ml-3 font-semibold text-slate-300 underline hover:text-white">
+          Terms
+        </a>
       </p>
       <button
         type="button"

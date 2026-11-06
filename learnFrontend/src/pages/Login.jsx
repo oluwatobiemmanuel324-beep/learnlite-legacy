@@ -94,6 +94,7 @@ export default function Login({ onLoginSuccess }) {
         </p>
         <footer className="border-t border-slate-700 pt-4 text-[11px] text-gray-500">
           <a href="/privacy" className="underline transition hover:text-gray-300">Privacy policy</a>
+          <a href="/terms" className="ml-4 underline transition hover:text-gray-300">Terms</a>
         </footer>
       </div>
     </div>

@@ -52,18 +52,18 @@ body {
   background: #0B0F17;
 }
 
-/* Pro keeps the same dark surface across feature pages, including legacy roadmap panels. */
-.pro-theme [class*="bg-indigo-500/"],
-.pro-theme [class*="bg-indigo-600/"],
+/* Keep legacy accent utilities restrained on the production dark palette. */
+.pro-theme [class*="bg-indigo-"],
 .pro-theme [class*="bg-violet-"],
 .pro-theme [class*="bg-fuchsia-"],
 .pro-theme [class*="bg-purple-"] {
-  background-color: #000 !important;
+  background-color: #0b0f17 !important;
 }
 
 .pro-theme [class*="shadow-indigo-"],
 .pro-theme [class*="shadow-violet-"],
-.pro-theme [class*="shadow-fuchsia-"] {
+.pro-theme [class*="shadow-fuchsia-"],
+.pro-theme [class*="shadow-purple-"] {
   box-shadow: none !important;
 }
 

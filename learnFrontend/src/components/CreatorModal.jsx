@@ -353,7 +353,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
                         key={type.id}
                         type="button"
                         onClick={() => updateCbtQuestion(qIndex, 'questionType', type.id)}
-                        className={`rounded-xl px-2 py-1.5 text-[10px] font-bold transition-all ${q.questionType === type.id ? 'bg-purple-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'}`}
+                        className={`rounded-xl px-2 py-1.5 text-[10px] font-bold transition-all ${q.questionType === type.id ? 'bg-slate-700 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'}`}
                       >
                         {type.label}
                       </button>
@@ -447,7 +447,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
                           />
 
                           {/* Middle Column: Empty Drop Slot Indicator */}
-                          <div className="flex h-9 items-center justify-center rounded-xl border border-dashed border-purple-500/40 bg-purple-500/5 text-[10px] font-semibold text-purple-300">
+                          <div className="flex h-9 items-center justify-center rounded-xl border border-dashed border-slate-600 bg-slate-900 text-[10px] font-semibold text-slate-300">
                             Drop Slot {pIdx + 1} ↕️
                           </div>
 
@@ -507,7 +507,7 @@ function CameraView({ videoRef, facingMode, duration, setDuration, isReady, erro
     <section className="mx-auto flex max-w-xl flex-col items-center gap-5 pt-4 sm:pt-8">
       <div className="relative aspect-[9/14] w-full max-w-sm overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 shadow-2xl">
         <video ref={videoRef} autoPlay muted playsInline className={`absolute inset-0 h-full w-full object-cover ${facingMode === 'user' ? '-scale-x-100' : 'scale-x-100'} ${isReady ? '' : 'opacity-0'}`} />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
+        <div className="absolute inset-0 bg-black/40" />
         {!isReady && <div className="absolute inset-0 flex items-center justify-center p-8 text-center text-xs text-slate-300">{error || 'Starting camera preview...'}</div>}
         <div className="absolute left-4 top-4 rounded-full bg-black/40 px-3 py-1 text-[10px] font-bold text-white backdrop-blur-md">{isRecording ? `REC ${recordingSeconds}s` : 'Camera preview'}</div>
         <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-5 text-white">
@@ -537,7 +537,7 @@ function CreateView({ fileInputRef, onSelect }) {
           const Icon = template.icon; 
           return (
             <button key={template.id} type="button" onClick={() => onSelect({ templateType: template.id, label: template.label, category: template.category, description: template.description })} className="flex min-h-36 flex-col justify-between rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-purple-400/60">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-purple-200"><Icon size={22} /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-slate-200"><Icon size={22} /></span>
               <span>
                 <span className="block text-sm font-bold text-white">{template.label}</span>
                 <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{template.description}</span>

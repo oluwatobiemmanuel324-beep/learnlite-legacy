@@ -17,6 +17,7 @@ import InstructorGroupChat from './components/InstructorGroupChat';
 import CoinPanel from './components/wallet/CoinPanel';
 import CookieBanner from './components/common/CookieBanner';
 import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import EliteBuilderGigs from './components/EliteBuilderGigs';
 import EliteBuilderWallet from './components/EliteBuilderWallet';
 import API from './api/axios';
@@ -711,6 +712,9 @@ export default function App() {
   if (window.location.pathname === '/privacy') {
     return <Privacy />;
   }
+  if (window.location.pathname === '/terms') {
+    return <Terms />;
+  }
 
   if (!user) {
     return (
@@ -789,7 +793,7 @@ export default function App() {
   );
 
   return (
-    <div className={`h-[100dvh] min-h-[100dvh] w-full bg-black text-slate-100 flex flex-col md:flex-row overflow-hidden selection:bg-indigo-500 selection:text-white relative ${isPro ? 'pro-theme' : ''}`}>
+    <div className={`h-[100dvh] min-h-[100dvh] w-full bg-black text-slate-100 flex flex-col md:flex-row overflow-hidden selection:bg-slate-600 selection:text-white relative ${isPro ? 'pro-theme' : ''}`}>
       <CookieBanner user={user} />
       
       {/* Mobile Sticky Header Bar */}
@@ -818,10 +822,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowPremiumModal(true)}
-              className="flex h-9 items-center gap-1 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 px-3 text-[10px] font-black text-slate-950 shadow-md transition hover:opacity-90"
+              className="flex h-9 items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500 px-3 text-[10px] font-black text-slate-950 transition hover:bg-amber-400"
               title="Upgrade to Pro"
             >
-              ⚡ Go Pro
+              Go Pro
             </button>
             )}
             <button
@@ -1152,7 +1156,6 @@ export default function App() {
               <div className={`md:col-span-2 bg-[#0b141a] flex flex-col h-full min-h-0 relative overflow-hidden ${
                 activeChatUser ? 'flex col-span-1 min-w-0' : 'hidden md:flex'
               }`}>
-                <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
                 {activeConversation ? (
                   <>
                     <div className="md:hidden flex h-[68px] shrink-0 items-center gap-2 border-b border-slate-800 bg-[#202c33] px-2.5 z-30">
@@ -1349,7 +1352,7 @@ export default function App() {
                       className="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center text-sm transition-all shadow-sm"
                       title="Settings & PFP"
                     >
-                      ⚙️️
+                      <Settings size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -1360,7 +1363,7 @@ export default function App() {
                       {avatarPreview ? (
                         <img src={avatarPreview} alt="Profile Avatar" className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shadow-lg border-2 border-slate-700" />
                       ) : (
-                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-3xl font-black text-white shadow-lg">
+                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-800 flex items-center justify-center text-3xl font-black text-white shadow-lg">
                           {studentName[0]}
                         </div>
                       )}
@@ -1411,12 +1414,12 @@ export default function App() {
                     onClick={() => setIsAnonymousPost(!isAnonymousPost)}
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition-all border ${
                       isAnonymousPost
-                        ? 'bg-purple-600/20 text-purple-300 border-purple-500/40 shadow-sm'
+                        ? 'bg-slate-700 text-slate-100 border-slate-500 shadow-sm'
                         : 'bg-slate-800/60 text-slate-400 border-slate-700/80 hover:text-white'
                     }`}
                     title={isAnonymousPost ? 'Posting anonymously (Click to disable)' : 'Post anonymously'}
                   >
-                    {isAnonymousPost ? <EyeOff size={14} className="text-purple-400" /> : <Eye size={14} />}
+                    {isAnonymousPost ? <EyeOff size={14} className="text-slate-200" /> : <Eye size={14} />}
                     <span>{isAnonymousPost ? 'Anonymous Mode On' : 'Go Anonymous'}</span>
                   </button>
                 </div>
@@ -1509,7 +1512,7 @@ export default function App() {
                       <div key={post.id} className="bg-slate-900/70 border border-slate-800 rounded-3xl p-5 space-y-3 shadow-lg">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-white text-xs ${post.isAnonymous ? 'bg-purple-600' : 'bg-indigo-600'}`}>
+                            <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-white text-xs ${post.isAnonymous ? 'bg-slate-700' : 'bg-slate-600'}`}>
                               {post.isAnonymous ? '?' : post.author[0]}
                             </div>
                             <div>
@@ -1614,7 +1617,7 @@ export default function App() {
             {avatarPreview ? (
               <img src={avatarPreview} alt="Avatar" className="w-10 h-10 rounded-full object-cover shadow border border-slate-700" />
             ) : (
-              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-bold text-white text-sm shadow">
+              <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white text-sm shadow">
                 {studentName[0]}
               </div>
             )}
@@ -1655,7 +1658,7 @@ export default function App() {
                 {peer.avatar ? (
                   <img src={peer.avatar} alt="" className="h-8 w-8 rounded-full object-cover border border-slate-700" />
                 ) : (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white">
                     {peer.name[0]}
                   </div>
                 )}
@@ -1913,7 +1916,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsPostingOpen(true)}
-            className="-mt-7 flex h-14 w-14 items-center justify-center rounded-full border-4 border-slate-950 bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 text-white shadow-xl shadow-indigo-500/30 transition-transform active:scale-95"
+            className="-mt-7 flex h-14 w-14 items-center justify-center rounded-full border-4 border-slate-950 bg-slate-800 text-white shadow-xl transition-transform active:scale-95"
             title="Create edutainment"
             aria-label="Create edutainment"
           >
@@ -1945,7 +1948,7 @@ export default function App() {
             onClick={() => (isPro ? setShowWalletModal(true) : setShowPremiumModal(true))}
             className={isPro
               ? 'flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-black text-emerald-300 transition hover:bg-emerald-500/20'
-              : 'flex h-11 min-w-11 items-center justify-center rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 px-2 text-[10px] font-black text-slate-950 shadow-md transition hover:opacity-90'}
+              : 'flex h-11 min-w-11 items-center justify-center rounded-xl bg-amber-500 px-2 text-[10px] font-black text-slate-950 shadow-md transition hover:bg-amber-400'}
             title={isPro ? 'Open wallet and coin balances' : 'Upgrade to Pro'}
             aria-label={isPro ? 'Open wallet and coin balances' : 'Upgrade to Pro'}
           >
@@ -1987,7 +1990,7 @@ export default function App() {
             {opayStatus && <p className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">{opayStatus}</p>}
 
             {!isPro && (
-              <button type="button" onClick={handleActivatePro} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-3 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110">
+              <button type="button" onClick={handleActivatePro} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-black text-slate-950 shadow-lg transition hover:bg-emerald-400">
                 <Zap size={16} /> Activate Pro via OPay
               </button>
             )}
