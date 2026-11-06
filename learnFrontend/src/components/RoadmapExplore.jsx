@@ -10,11 +10,35 @@ import {
   Layers, 
   Video, 
   CheckSquare,
-  AlertCircle
+  AlertCircle,
+  Download,
+  Lock,
+  ChevronDown
 } from 'lucide-react';
 import RoadmapView from './RoadmapView';
 
-export default function RoadmapExplore() {
+const SPECIALIZATION_TRACKS = {
+  cybersecurity: [
+    { name: 'Penetration Testing', description: 'Find, validate, and responsibly report vulnerabilities.', stages: ['Reconnaissance & OSINT', 'Network Exploitation', 'Web Application Testing', 'Reporting & Remediation'] },
+    { name: 'Security Operations', description: 'Detect, investigate, and respond to threats in production environments.', stages: ['Security Monitoring', 'Threat Intelligence', 'Incident Response', 'Detection Engineering'] },
+  ],
+  'software engineering': [
+    { name: 'Backend Engineering', description: 'Design reliable services, APIs, and data systems.', stages: ['API Design', 'Databases & Persistence', 'Distributed Systems', 'Production Reliability'] },
+    { name: 'Frontend Engineering', description: 'Build accessible, fast, and maintainable product interfaces.', stages: ['UI Architecture', 'State Management', 'Performance', 'Testing & Delivery'] },
+  ],
+  'data science': [
+    { name: 'Machine Learning', description: 'Turn useful data into measurable predictive systems.', stages: ['Data Preparation', 'Feature Engineering', 'Model Training', 'Evaluation & Deployment'] },
+  ],
+};
+
+export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
+  const allowedCourses = [...new Set(
+    (Array.isArray(userCourses) ? userCourses : [userCourses])
+      .map((course) => String(course).trim())
+      .filter(Boolean)
+  )];
+  const primaryCourse = allowedCourses[0] || 'Cybersecurity';
+  const scopedCourses = allowedCourses.length > 0 ? allowedCourses : [primaryCourse];
   const [roadmaps, setRoadmaps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [customCourse, setCustomCourse] = useState('');
@@ -28,6 +52,52 @@ export default function RoadmapExplore() {
   const [stageCatalogLoading, setStageCatalogLoading] = useState(false);
   const [stageCatalogError, setStageCatalogError] = useState('');
   const [activeModalTab, setActiveModalTab] = useState('curriculum'); // 'curriculum' or 'quiz'
+  const [selectedSpecialization, setSelectedSpecialization] = useState(null);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
+  const createFallbackRoadmap = (courseName = primaryCourse) => ({
+    id: `fallback-${courseName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    courseName,
+    title: `${courseName} Practical Roadmap`,
+    description: `A practical starter roadmap for ${courseName}. You can continue learning while the live curriculum service is unavailable.`,
+    modules: [
+      { title: `Foundations of ${courseName}`, description: 'Learn the essential concepts, terminology, and tools.', youtubeVideoId: 'dQw4w9WgXcQ' },
+      { title: `${courseName} in Practice`, description: 'Apply the fundamentals through guided exercises and small projects.', youtubeVideoId: 'jNQXAC9IVRw' },
+      { title: `Advanced ${courseName} Workflows`, description: 'Build repeatable workflows and review industry best practices.', youtubeVideoId: '9bZkp7q19f0' },
+    ],
+    stages: [
+      {
+        id: `fallback-${courseName}-1`,
+        stageOrder: 1,
+        title: `Foundations of ${courseName}`,
+        keyTopics: 'Core concepts, terminology, and essential tools',
+        description: 'Learn the essential concepts, terminology, and tools.',
+        youtubeVideoId: 'dQw4w9WgXcQ',
+        youtubeTitle: `${courseName} foundations`,
+        youtubeQuery: `${courseName} foundations tutorial`,
+      },
+      {
+        id: `fallback-${courseName}-2`,
+        stageOrder: 2,
+        title: `${courseName} in Practice`,
+        keyTopics: 'Guided exercises, practical workflows, and small projects',
+        description: 'Apply the fundamentals through guided exercises and small projects.',
+        youtubeVideoId: 'jNQXAC9IVRw',
+        youtubeTitle: `${courseName} practical tutorial`,
+        youtubeQuery: `${courseName} practical tutorial`,
+      },
+      {
+        id: `fallback-${courseName}-3`,
+        stageOrder: 3,
+        title: `Advanced ${courseName} Workflows`,
+        keyTopics: 'Advanced patterns, review, and industry best practices',
+        description: 'Build repeatable workflows and review industry best practices.',
+        youtubeVideoId: '9bZkp7q19f0',
+        youtubeTitle: `Advanced ${courseName}`,
+        youtubeQuery: `advanced ${courseName} tutorial`,
+      },
+    ],
+  });
 
   // Helper to make API requests resiliently across Vite proxy and direct backend
   const apiRequest = async (path, options = {}) => {
@@ -53,7 +123,7 @@ export default function RoadmapExplore() {
         return;
       }
       try {
-        const response = await apiRequest('/roadmaps/topics');
+        const response = await apiRequest(`/roadmaps/topics?courseName=${encodeURIComponent(scopedCourses.join(','))}`);
         if (response.ok) {
           const data = await response.json();
           if (data.success && Array.isArray(data.roadmaps) && data.roadmaps.length > 0) {
@@ -70,20 +140,24 @@ export default function RoadmapExplore() {
 
   const fetchRoadmaps = async () => {
     try {
-      const response = await apiRequest('/roadmaps/topics');
+      const response = await apiRequest(`/roadmaps/topics?courseName=${encodeURIComponent(scopedCourses.join(','))}`);
       if (!response.ok) {
         throw new Error(`Failed to load roadmaps (HTTP ${response.status})`);
       }
       const data = await response.json();
-      if (data.success && Array.isArray(data.roadmaps)) {
-        setRoadmaps(data.roadmaps);
-        if (data.roadmaps.length > 0) {
-          setSelectedRoadmap(data.roadmaps[0]); // Select first by default
-        }
+      if (!data.success || !Array.isArray(data.roadmaps)) {
+        throw new Error('Roadmap response did not contain a valid roadmap list.');
       }
+      const availableRoadmaps = data.roadmaps.length > 0
+        ? data.roadmaps
+        : [createFallbackRoadmap()];
+      setRoadmaps(availableRoadmaps);
+      setSelectedRoadmap(availableRoadmaps[0]);
     } catch (err) {
       console.error('Error fetching roadmaps:', err);
-      setError('Failed to load roadmaps. Please verify backend server connectivity.');
+      const fallbackRoadmap = createFallbackRoadmap(primaryCourse);
+      setRoadmaps([fallbackRoadmap]);
+      setSelectedRoadmap(fallbackRoadmap);
     } finally {
       setLoading(false);
     }
@@ -93,6 +167,14 @@ export default function RoadmapExplore() {
   const handleCustomCourseSubmit = async (e) => {
     e.preventDefault();
     if (!customCourse.trim()) return;
+    const requestedCourse = customCourse.trim();
+    const matchingCourse = allowedCourses.find((course) => (
+      course.toLowerCase() === requestedCourse.toLowerCase()
+    ));
+    if (!matchingCourse) {
+      setError(`Roadmaps are limited to your enrolled fields: ${scopedCourses.join(', ')}.`);
+      return;
+    }
 
     setGenerating(true);
     setError('');
@@ -101,7 +183,7 @@ export default function RoadmapExplore() {
       const response = await apiRequest('/roadmaps/custom-roadmap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ courseName: customCourse.trim() })
+        body: JSON.stringify({ courseName: matchingCourse })
       });
 
       const data = await response.json().catch(() => ({}));
@@ -173,6 +255,43 @@ export default function RoadmapExplore() {
     setActiveStageId(null);
     setStageCatalogData(null);
     setStageCatalogError('');
+  };
+
+  const getSpecializationTracks = () => {
+    const courseName = String(selectedRoadmap?.courseName || '').toLowerCase();
+    const matchingKey = Object.keys(SPECIALIZATION_TRACKS).find((key) => courseName.includes(key));
+    return matchingKey ? SPECIALIZATION_TRACKS[matchingKey] : [
+      { name: 'Practical Specialization', description: `Go deeper into ${selectedRoadmap?.courseName || 'this course'} with a focused practice track.`, stages: ['Core Concepts', 'Applied Practice', 'Portfolio Project', 'Assessment & Review'] },
+      { name: 'Career Readiness', description: 'Build job-ready confidence through projects and real-world scenarios.', stages: ['Tools & Workflow', 'Guided Project', 'Peer Review', 'Career Portfolio'] },
+    ];
+  };
+
+  const downloadRoadmapSlides = () => {
+    if (!isPro) {
+      setShowUpgradeModal(true);
+      return;
+    }
+
+    const stages = selectedRoadmap?.stages || [];
+    const escapeHtml = (value) => String(value || '').replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[character]));
+    const diagram = (stage, index) => {
+      const topics = String(stage.keyTopics || stage.title || 'Core concepts').split(',').map((topic) => topic.trim()).filter(Boolean).slice(0, 4);
+      const nodes = topics.map((topic, topicIndex) => `<g transform="translate(${topicIndex * 220},0)"><rect width="190" height="70" rx="12" fill="#172033" stroke="#64748b"/><text x="95" y="40" text-anchor="middle" fill="#e2e8f0" font-size="14">${escapeHtml(topic.slice(0, 25))}</text>${topicIndex < topics.length - 1 ? '<path d="M190 35h25" stroke="#818cf8" stroke-width="2" marker-end="url(#arrow)"/>' : ''}</g>`).join('');
+      return `<svg class="diagram" viewBox="0 0 ${Math.max(240, topics.length * 220)} 90" role="img" aria-label="Learning flow diagram for stage ${index + 1}"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#818cf8"/></marker></defs>${nodes}</svg>`;
+    };
+    const slideMarkup = [
+      `<section class="cover"><p class="eyebrow">LearnLite roadmap</p><h1>${escapeHtml(selectedRoadmap.courseName)}</h1><p class="lead">${escapeHtml(selectedRoadmap.description || 'Your personalized roadmap with guided practice, visual demonstrations, and focused video lessons.')}</p><div class="summary"><strong>${stages.length}</strong><span>learning stages</span><strong>${stages.reduce((total, stage) => total + (stage.catalog?.modules?.length || 0), 0)}</strong><span>practical modules</span></div></section>`,
+      ...stages.map((stage, index) => `<section><p class="eyebrow">Stage ${index + 1} · ${escapeHtml(selectedRoadmap.courseName)}</p><h2>${escapeHtml(stage.title)}</h2><p class="lead">${escapeHtml(stage.description || 'Build understanding through guided practice.')}</p><div class="diagram-wrap">${diagram(stage, index)}</div><h3>What you will understand</h3><p>${escapeHtml(stage.keyTopics || 'Core concepts, practical workflow, and assessment readiness.')}</p><div class="video"><strong>Open-source video lesson</strong><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(`${selectedRoadmap.courseName} ${stage.title} tutorial`) }">Watch focused YouTube lessons →</a></div></section>`),
+    ].join('');
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(selectedRoadmap.courseName)} Roadmap</title><style>*{box-sizing:border-box}body{margin:0;background:#070a10;color:#f8fafc;font:20px/1.6 system-ui, sans-serif}section{min-height:100vh;padding:10vh 9vw;display:flex;flex-direction:column;justify-content:center;page-break-after:always;border-bottom:1px solid #263244}h1{font-size:clamp(56px,8vw,112px);line-height:.98;max-width:1000px;margin:0 0 28px}h2{font-size:clamp(42px,6vw,78px);line-height:1.05;max-width:1000px;margin:0 0 22px}h3{font-size:22px;margin:32px 0 4px}.eyebrow{color:#a5b4fc;text-transform:uppercase;letter-spacing:.2em;font-size:14px;font-weight:800}.lead{max-width:900px;color:#cbd5e1;font-size:26px}.summary{display:flex;gap:12px;align-items:baseline;margin-top:48px;color:#94a3b8}.summary strong{font-size:42px;color:#fff;margin-left:28px}.diagram-wrap{margin:36px 0;padding:28px 20px;overflow:auto;background:#0f172a;border:1px solid #334155;border-radius:18px}.diagram{width:100%;min-width:500px;height:110px}.video{display:flex;justify-content:space-between;gap:20px;margin-top:32px;padding:18px 20px;border-left:3px solid #818cf8;background:#111827;color:#cbd5e1}.video a{color:#a5b4fc;text-decoration:none}@media print{section{min-height:95vh}}</style></head><body>${slideMarkup}</body></html>`;
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${String(selectedRoadmap.courseName || 'learnlite-roadmap').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-roadmap-slides.html`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   return (
@@ -275,9 +394,61 @@ export default function RoadmapExplore() {
       ) : selectedRoadmap ? (
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 space-y-6 shadow-xl">
           <div className="border-b border-slate-800 pb-5">
-            <span className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">Active Syllabus</span>
-            <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">{selectedRoadmap.courseName}</h3>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <span className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">Active Syllabus</span>
+                <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">{selectedRoadmap.courseName}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={downloadRoadmapSlides}
+                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${isPro ? 'border-indigo-500/40 bg-indigo-600/20 text-indigo-200 hover:bg-indigo-600' : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-amber-500/40 hover:text-amber-200'}`}
+              >
+                {isPro ? <Download size={14} /> : <Lock size={14} />}
+                Download as Slides
+                {!isPro && <span className="text-[10px] text-amber-300">Pro</span>}
+              </button>
+            </div>
             <p className="text-gray-300 mt-2 text-xs sm:text-sm leading-relaxed">{selectedRoadmap.description}</p>
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">Choose a specialization</p>
+              <p className="mt-1 text-xs text-slate-400">Expand this course into a focused nested roadmap.</p>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {getSpecializationTracks().map((track) => {
+                const isSelected = selectedSpecialization?.name === track.name;
+                return (
+                  <button
+                    type="button"
+                    key={track.name}
+                    onClick={() => setSelectedSpecialization(isSelected ? null : track)}
+                    className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${isSelected ? 'border-indigo-400/60 bg-indigo-600/20' : 'border-slate-700 bg-slate-900/70 hover:border-indigo-500/50'}`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-xs font-bold text-white">{track.name}</span>
+                      <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{track.description}</span>
+                    </span>
+                    <ChevronDown size={15} className={`shrink-0 text-indigo-300 transition-transform ${isSelected ? 'rotate-180' : ''}`} />
+                  </button>
+                );
+              })}
+            </div>
+            {selectedSpecialization && (
+              <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
+                <p className="text-xs font-bold text-indigo-300">Nested roadmap: {selectedSpecialization.name}</p>
+                <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {selectedSpecialization.stages.map((nestedStage, index) => (
+                    <li key={nestedStage} className="flex items-center gap-2 text-xs text-slate-300">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-[10px] font-bold text-indigo-300">{index + 1}</span>
+                      <span className="truncate">{nestedStage}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </div>
 
           <div className="space-y-4">
@@ -372,6 +543,21 @@ export default function RoadmapExplore() {
                       {stageCatalogData.catalog.difficulty}
                     </span>
                   )}
+
+                  {showUpgradeModal && (
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+                      <div className="w-full max-w-sm rounded-3xl border border-indigo-500/30 bg-slate-900 p-6 text-center shadow-2xl">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300"><Lock size={20} /></div>
+                        <h3 className="mt-4 text-lg font-black text-white">Slides are a Pro feature</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-400">Export polished roadmap slides and keep your learning plan ready offline with LearnLite Pro.</p>
+                        <p className="mt-3 text-sm font-bold text-indigo-300">Join Pro for ₦2,000/mo</p>
+                        <div className="mt-5 flex gap-2">
+                          <button type="button" onClick={() => setShowUpgradeModal(false)} className="flex-1 rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-700">Not now</button>
+                          <button type="button" onClick={() => { setShowUpgradeModal(false); }} className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-500">View Pro plan</button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   {stageCatalogData?.catalog?.estimatedHours && (
                     <span className="text-[11px] text-gray-400 flex items-center gap-1">
                       <Clock size={12} /> {stageCatalogData.catalog.estimatedHours}
@@ -411,6 +597,7 @@ export default function RoadmapExplore() {
                 <RoadmapView
                   stage={stageCatalogData}
                   courseName={selectedRoadmap?.courseName}
+                  isPro={isPro}
                   initialTab={activeModalTab}
                   onClose={closeCatalogModal}
                   onCompleteStage={(stageId) => {

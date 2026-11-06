@@ -8,12 +8,46 @@ generator client {
 }
 
 enum Role {
+  LEARNER
+  INSTRUCTOR
+  ELITE_BUILDER
+  ADMIN
   STUDENT
   CONTENT_ADMIN
   FINANCE_ADMIN
   SUPPORT_ADMIN
   SUPER_ADMIN
   SYSTEM
+}
+
+enum BuilderStatus {
+  ACTIVE
+  UNAVAILABLE
+  EXPIRED
+}
+
+enum GigStatus {
+  OPEN
+  IN_PROGRESS
+  UNDER_REVIEW
+  COMPLETED
+  DISPUTED
+}
+
+enum InstructorRoadmapStatus {
+  PENDING_HUMAN_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum CoinTransactionType {
+  ROADMAP_PURCHASE
+  GROUP_ACCESS
+  ROYALTY_EXCHANGE
+  CREATOR_STIPEND
+  TIKTOK_REWARD
+  COIN_PURCHASE
+  TRANSFER
 }
 
 enum TicketPriority {
@@ -32,9 +66,15 @@ enum TicketStatus {
 
 enum LedgerType {
   DEPOSIT
+  OPAY_DEPOSIT_FEE
+  PRO_SUBSCRIPTION
   GIFT_SENT
   GIFT_RECEIVED
   THRIFT_CONTRIBUTION
+  COIN_PURCHASE
+  ROYALTY_PAYOUT
+  CREATOR_STIPEND
+  TIKTOK_REWARD
 }
 
 enum LedgerStatus {
@@ -44,52 +84,214 @@ enum LedgerStatus {
 }
 
 model User {
-  id                 String           @id @default(uuid())
-  fullName           String
-  email              String           @unique
-  googleId           String?          @unique
-  password           String?
-  role               Role             @default(STUDENT)
-  fieldOfStudy       String?          @db.Text
-  avatarUrl          String?
-  bio                String?          @db.Text
-  githubUrl          String?
-  linkedinUrl        String?
-  isPublicProfile    Boolean          @default(true)
-  
-  wallet             Wallet?
-  groupMemberships   GroupMember[]
-  sentGifts          P2PGift[]        @relation("SentGifts")
-  receivedGifts      P2PGift[]        @relation("ReceivedGifts")
-  thriftContributions ThriftContribution[]
-  supportTickets     SupportTicket[]
-  ticketResponses    TicketResponse[]
-  messages           Message[]        // Sent or group messages
-  receivedMessages   Message[]        @relation("ReceivedMessages") // Direct messages support
-  userMemoryProfile  UserMemoryProfile?
-  examDrills         ExamDrill[]
-  personalNotes      PersonalNote[]
-  studySpaces        StudySpace[]
-  activities         UserActivity[]
-  communities        Community[]
-  posts              Post[]
-  comments           Comment[]
-  likes              Like[]
-  profileViews       ProfileView[]    @relation("ProfileOwner")
-  visitors           ProfileView[]    @relation("Visitor")
+  id              String    @id @default(uuid())
+  fullName        String
+  email           String    @unique
+  googleId        String?   @unique
+  password        String?
+  role            Role      @default(LEARNER)
+  requestedRole   Role?
+  builderStatus   BuilderStatus @default(UNAVAILABLE)
+  fieldOfStudy    String?   @db.Text
+  languages       String[]  @default([])
+  cvUrl           String?
+  subscriptionExpiresAt DateTime?
+  walletBalance   Float     @default(0.0)
+  avatarUrl       String?
+  bio             String?   @db.Text
+  githubUrl       String?
+  linkedinUrl     String?
+  isPublicProfile Boolean   @default(true)
+  isPro           Boolean   @default(false)
+  proActivatedAt  DateTime?
+  proExpiresAt    DateTime?
 
-  createdAt          DateTime         @default(now())
-  updatedAt          DateTime         @updatedAt
+  wallet                   Wallet?
+  groupMemberships         GroupMember[]
+  sentGifts                P2PGift[]                 @relation("SentGifts")
+  receivedGifts            P2PGift[]                 @relation("ReceivedGifts")
+  thriftContributions      ThriftContribution[]
+  supportTickets           SupportTicket[]
+  ticketResponses          TicketResponse[]
+  messages                 Message[] // Sent or group messages
+  receivedMessages         Message[]                 @relation("ReceivedMessages") // Direct messages support
+  userMemoryProfile        UserMemoryProfile?
+  examDrills               ExamDrill[]
+  personalNotes            PersonalNote[]
+  studySpaces              StudySpace[]
+  activities               UserActivity[]
+  communities              Community[]
+  posts                    Post[]
+  comments                 Comment[]
+  likes                    Like[]
+  profileViews             ProfileView[]             @relation("ProfileOwner")
+  visitors                 ProfileView[]             @relation("Visitor")
+  enrollments              CourseEnrollment[]
+  instructorRoadmaps       InstructorRoadmap[]       @relation("InstructorRoadmaps")
+  verifiedRoadmaps         InstructorRoadmap[]       @relation("VerifiedRoadmaps")
+  roadmapAccesses          InstructorRoadmapAccess[] @relation("LearnerRoadmapAccess")
+  instructorGroup          InstructorGroup?          @relation("InstructorMentorGroup")
+  instructorGroupJoins     InstructorGroupMember[]   @relation("InstructorGroupMemberships")
+  instructorGroupMessages  InstructorGroupMessage[]  @relation("InstructorGroupSentMessages")
+  coinTransactionsSent     CoinTransaction[]         @relation("UserCoinTransactions")
+  coinTransactionsReceived CoinTransaction[]         @relation("RecipientCoinTransactions")
+  instructorDeals          GigDeal[]                 @relation("InstructorGigDeals")
+  builderDeals             GigDeal[]                 @relation("BuilderGigDeals")
+  gigApplications          GigApplication[]           @relation("BuilderGigApplications")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GigDeal {
+  id             String    @id @default(uuid())
+  instructorId   String
+  builderId      String
+  amount         Float
+  escrowStatus   GigStatus @default(OPEN)
+  rawVideoUrl    String?
+  deliveredAssets Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  instructor     User      @relation("InstructorGigDeals", fields: [instructorId], references: [id], onDelete: Cascade)
+  builder        User      @relation("BuilderGigDeals", fields: [builderId], references: [id], onDelete: Cascade)
+
+  @@index([builderId, escrowStatus])
+  @@index([instructorId, escrowStatus])
+}
+
+model GigApplication {
+  id           String   @id @default(uuid())
+  instructorId String
+  builderId    String
+  title        String
+  description  String   @db.Text
+  amount       Float
+  status       GigStatus @default(OPEN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  builder      User     @relation("BuilderGigApplications", fields: [builderId], references: [id], onDelete: Cascade)
+
+  @@index([builderId, status])
+  @@index([instructorId, status])
 }
 
 model Wallet {
-  id          String         @id @default(uuid())
-  userId      String         @unique
-  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  balance     Int            @default(0)
-  Ledgers     WalletLedger[]
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id               String         @id @default(uuid())
+  userId           String         @unique
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance          Int            @default(0) // Token balance / Naira equivalent
+  coinBalance      Int            @default(0) // Internal marketplace Coins (1 Coin = ₦10,000 anchor)
+  royaltiesBalance Int            @default(0) // Creator royalties (1,000 Royalties = 1 Coin = ₦10,000)
+  Ledgers          WalletLedger[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model CoinTransaction {
+  id          String              @id @default(uuid())
+  userId      String
+  user        User                @relation("UserCoinTransactions", fields: [userId], references: [id], onDelete: Cascade)
+  recipientId String?
+  recipient   User?               @relation("RecipientCoinTransactions", fields: [recipientId], references: [id])
+  amount      Int // Number of Coins
+  type        CoinTransactionType
+  status      LedgerStatus        @default(COMPLETED)
+  reference   String?             @unique
+  description String?
+  metadata    Json?
+  createdAt   DateTime            @default(now())
+
+  @@index([userId, type])
+  @@index([recipientId])
+}
+
+model InstructorRoadmap {
+  id                String                  @id @default(uuid())
+  instructorId      String
+  instructor        User                    @relation("InstructorRoadmaps", fields: [instructorId], references: [id], onDelete: Cascade)
+  title             String
+  domain            String
+  description       String?                 @db.Text
+  fileUrl           String?
+  fileType          String? // "PDF" | "DOCX" | "TEXT"
+  fileName          String?
+  content           String?                 @db.Text
+  stages            Json?
+  coinPrice         Int                     @default(0) // 0 means included with Pro or free
+  status            InstructorRoadmapStatus @default(PENDING_HUMAN_REVIEW)
+  isHumanVerified   Boolean                 @default(false)
+  verifiedByAdminId String?
+  verifiedByAdmin   User?                   @relation("VerifiedRoadmaps", fields: [verifiedByAdminId], references: [id])
+  rejectionReason   String?                 @db.Text
+  completionCount   Int                     @default(0)
+  accesses          InstructorRoadmapAccess[]
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  @@index([domain, status])
+  @@index([instructorId])
+}
+
+model InstructorRoadmapAccess {
+  id          String            @id @default(uuid())
+  roadmapId   String
+  roadmap     InstructorRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  learnerId   String
+  learner     User              @relation("LearnerRoadmapAccess", fields: [learnerId], references: [id], onDelete: Cascade)
+  paidWith    String // "PRO_SUBSCRIPTION" | "COINS" | "FREE"
+  coinsPaid   Int               @default(0)
+  isCompleted Boolean           @default(false)
+  progress    Float             @default(0.0)
+  unlockedAt  DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([roadmapId, learnerId])
+  @@index([learnerId])
+}
+
+model InstructorGroup {
+  id            String                   @id @default(uuid())
+  instructorId  String                   @unique
+  instructor    User                     @relation("InstructorMentorGroup", fields: [instructorId], references: [id], onDelete: Cascade)
+  name          String
+  domain        String?
+  description   String?                  @db.Text
+  hashToken     String                   @unique // Cryptographic unguessable channel token
+  coinFee       Int                      @default(0) // Pricing power set by instructor
+  activityScore Float                    @default(0.0) // TikTok-style engagement reward metric
+  members       InstructorGroupMember[]
+  messages      InstructorGroupMessage[]
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  @@index([hashToken])
+}
+
+model InstructorGroupMember {
+  id        String          @id @default(uuid())
+  groupId   String
+  group     InstructorGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User            @relation("InstructorGroupMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  coinsPaid Int             @default(0)
+  joinedAt  DateTime        @default(now())
+
+  @@unique([groupId, userId])
+  @@index([userId])
+}
+
+model InstructorGroupMessage {
+  id        String          @id @default(uuid())
+  groupId   String
+  group     InstructorGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User            @relation("InstructorGroupSentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  content   String          @db.Text
+  mediaUrl  String?
+  createdAt DateTime        @default(now())
+
+  @@index([groupId, createdAt])
 }
 
 model WalletLedger {
@@ -105,6 +307,25 @@ model WalletLedger {
   createdAt   DateTime     @default(now())
 }
 
+model RoyaltyPool {
+  id        String          @id @default(uuid())
+  balance   Int             @default(0)
+  ledgers   RoyaltyLedger[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+model RoyaltyLedger {
+  id          String      @id @default(uuid())
+  poolId      String
+  pool        RoyaltyPool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  amount      Int
+  source      String
+  reference   String?     @unique
+  description String?
+  createdAt   DateTime    @default(now())
+}
+
 model P2PGift {
   id          String   @id @default(uuid())
   senderId    String
@@ -117,24 +338,24 @@ model P2PGift {
 }
 
 model StudyGroup {
-  id           String          @id @default(uuid())
-  name         String
-  description  String?
-  members      GroupMember[]
-  messages     Message[]
-  classWallet  ClassWallet?
-  groupMemory  GroupMemory?
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  members     GroupMember[]
+  messages    Message[]
+  classWallet ClassWallet?
+  groupMemory GroupMemory?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 }
 
 model GroupMember {
-  id        String     @id @default(uuid())
-  groupId   String
-  group     StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  joinedAt  DateTime   @default(now())
+  id       String     @id @default(uuid())
+  groupId  String
+  group    StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime   @default(now())
 
   @@unique([groupId, userId])
 }
@@ -160,18 +381,18 @@ model ThriftContribution {
 }
 
 model Message {
-  id          String      @id @default(uuid())
-  groupId     String?
-  group       StudyGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  senderId    String?
-  sender      User?       @relation(fields: [senderId], references: [id], onDelete: SetNull)
-  receiverId  String?
-  receiver    User?       @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
-  isBot       Boolean     @default(false)
-  content     String?     @db.Text
-  mediaUrl    String?
-  mediaType   String?     // 'image' or 'video'
-  createdAt   DateTime    @default(now())
+  id         String      @id @default(uuid())
+  groupId    String?
+  group      StudyGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId   String?
+  sender     User?       @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  receiverId String?
+  receiver   User?       @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  isBot      Boolean     @default(false)
+  content    String?     @db.Text
+  mediaUrl   String?
+  mediaType  String? // 'image' or 'video'
+  createdAt  DateTime    @default(now())
 }
 
 model GroupMemory {
@@ -248,42 +469,69 @@ model StudySpace {
   updatedAt   DateTime @updatedAt
 }
 
+model Course {
+  id          String             @id @default(uuid())
+  name        String             @unique
+  category    String             @unique
+  enrollments CourseEnrollment[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model CourseEnrollment {
+  id         String   @id @default(uuid())
+  userId     String
+  courseId   String
+  isActive   Boolean  @default(true)
+  enrolledAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId, isActive])
+}
+
 model Roadmap {
-  id          String         @id @default(uuid())
-  courseName  String         @unique
-  description String?        @db.Text
-  stages      RoadmapStage[]
-  createdAt   DateTime       @default(now())
+  id              String         @id @default(uuid())
+  courseName      String         @unique
+  description     String?        @db.Text
+  specialization  String?
+  parentRoadmapId String?
+  parentRoadmap   Roadmap?       @relation("RoadmapSpecializations", fields: [parentRoadmapId], references: [id], onDelete: SetNull)
+  specializations Roadmap[]      @relation("RoadmapSpecializations")
+  stages          RoadmapStage[]
+  createdAt       DateTime       @default(now())
 }
 
 model RoadmapStage {
-  id                  String   @id @default(uuid())
+  id                  String  @id @default(uuid())
   roadmapId           String
-  roadmap             Roadmap  @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  roadmap             Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
   stageOrder          Int
   title               String
-  keyTopics           String   @db.Text
-  description         String?  @db.Text
-  youtubeVideoId      String?  @default("")
-  youtubeTitle        String?  @default("")
-  youtubeQuery        String?  @default("")
-  videoSearchKeywords String?  @default("")
-  recommendedChannel  String?  @default("")
+  keyTopics           String  @db.Text
+  description         String? @db.Text
+  youtubeVideoId      String? @default("")
+  youtubeTitle        String? @default("")
+  youtubeQuery        String? @default("")
+  videoSearchKeywords String? @default("")
+  recommendedChannel  String? @default("")
   quiz                Json?
   videoRecommendation Json?
   quizQuestions       Json?
 }
 
 model UserActivity {
-  id          String   @id @default(uuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title       String
-  type        String
-  course      String
-  xpEarned    Int      @default(100)
-  isPublic    Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  type      String
+  course    String
+  xpEarned  Int      @default(100)
+  isPublic  Boolean  @default(true)
+  createdAt DateTime @default(now())
 }
 
 model Community {
@@ -305,8 +553,8 @@ model Post {
   title         String?
   content       String     @db.Text
   takeaway      String?    @db.Text
-  mediaUrl      String?   
-  mediaType     String?    // "VIDEO" | "IMAGE" | "TEXT"
+  mediaUrl      String?
+  mediaType     String? // "VIDEO" | "IMAGE" | "TEXT"
   isAiGenerated Boolean    @default(false)
   isAnonymous   Boolean    @default(false)
   viralityScore Float      @default(0.0)
@@ -314,8 +562,14 @@ model Post {
   updatedAt     DateTime   @default(now()) @updatedAt
   likesCount    Int        @default(0)
   commentsCount Int        @default(0)
+  category      String?
+  stageNumber   Int        @default(0)
+  sourceUrl     String?
+  isSystemAi    Boolean    @default(false)
   comments      Comment[]
   likes         Like[]
+
+  @@index([category, createdAt])
 }
 
 model Comment {

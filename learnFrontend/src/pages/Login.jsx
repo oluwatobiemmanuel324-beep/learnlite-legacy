@@ -92,6 +92,9 @@ export default function Login({ onLoginSuccess }) {
           By signing in, you agree to LearnLite's terms of service. We only access
           your name and email to create your account.
         </p>
+        <footer className="border-t border-slate-700 pt-4 text-[11px] text-gray-500">
+          <a href="/privacy" className="underline transition hover:text-gray-300">Privacy policy</a>
+        </footer>
       </div>
     </div>
   );

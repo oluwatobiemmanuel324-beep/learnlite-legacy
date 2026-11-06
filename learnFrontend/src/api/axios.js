@@ -18,4 +18,17 @@ API.interceptors.request.use((config) => {
   return Promise.reject(error);
 });
 
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    if ((status === 401 || status === 403) && window.location.pathname !== '/login') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.replace('/login');
+    }
+    return Promise.reject(error);
+  },
+);
+
 export default API;

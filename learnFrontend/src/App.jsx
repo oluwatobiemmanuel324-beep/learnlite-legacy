@@ -8,6 +8,19 @@ import CreatorModal from './components/CreatorModal';
 import RoadmapExplore from './components/RoadmapExplore.jsx';
 import Logo from './components/Logo';
 import ChatModal from './components/ChatModal';
+import RoleSelectModal from './components/RoleSelectModal';
+import InstructorUploadView from './components/InstructorUploadView';
+import AdminReviewPanel from './components/AdminReviewPanel';
+import InstructorDirectory from './components/InstructorDirectory';
+import InstructorRoadmapBrowse from './components/InstructorRoadmapBrowse';
+import InstructorGroupChat from './components/InstructorGroupChat';
+import CoinPanel from './components/wallet/CoinPanel';
+import CookieBanner from './components/common/CookieBanner';
+import Privacy from './pages/Privacy';
+import EliteBuilderGigs from './components/EliteBuilderGigs';
+import EliteBuilderWallet from './components/EliteBuilderWallet';
+import API from './api/axios';
+import { getActiveCourses, getTierBadge, isProUser, MAX_ACTIVE_COURSES } from './utils/learning';
 import { 
   Bell, 
   Compass, 
@@ -32,14 +45,73 @@ import {
   Award,
   Video,
   FileText
+  , BriefcaseBusiness
 } from 'lucide-react';
 
 const TEN_MINUTES_MS = 10 * 60 * 1000;
 
+const isAvatarUrl = (value) => (
+  typeof value === 'string' &&
+  /^(https?:\/\/|data:image\/|blob:)/i.test(value.trim())
+);
+
+const isUrlLikeText = (value) => (
+  typeof value === 'string' &&
+  /^(https?:\/\/|www\.|[\w-]+\.googleusercontent\.com\/)/i.test(value.trim())
+);
+
+const getSafeDisplayName = (value, fallback = 'LearnLite User') => {
+  const name = typeof value === 'string' ? value.trim() : '';
+  return name && !isUrlLikeText(name) ? name : fallback;
+};
+
+const getMessagePreview = (message) => {
+  if (!message) return 'No messages yet';
+  if (message.media) return '[Media attachment]';
+  const text = typeof message.text === 'string' ? message.text.trim() : '';
+  return text && !isUrlLikeText(text) ? text : '[Image attachment]';
+};
+
+function SafeAvatar({ src, name, size = 'h-11 w-11', textSize = 'text-lg' }) {
+  const [hasError, setHasError] = useState(false);
+  const safeName = getSafeDisplayName(name);
+  const fallbackText = src && !isAvatarUrl(src) && !isUrlLikeText(src)
+    ? src
+    : safeName.charAt(0).toUpperCase();
+
+  if (isAvatarUrl(src) && !hasError) {
+    return (
+      <img
+        src={src}
+        alt={`${safeName} avatar`}
+        onError={() => setHasError(true)}
+        className={`${size} shrink-0 rounded-full border border-slate-600 object-cover`}
+      />
+    );
+  }
+
+  return (
+    <div className={`flex ${size} shrink-0 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/20 font-bold text-emerald-300 ${textSize}`}>
+      {fallbackText}
+    </div>
+  );
+}
+
+function formatRelativeTime(dateInput) {
+  const timestamp = new Date(dateInput).getTime();
+  if (!Number.isFinite(timestamp)) return 'Today';
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+  if (minutes < 60) return `${minutes || 1}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  return `${Math.floor(hours / 24)}d`;
+}
+
 export default function App() {
   const [user, setUser] = useState(() => {
+    const token = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
-    if (!savedUser) return null;
+    if (!token || !savedUser) return null;
     try {
       return JSON.parse(savedUser);
     } catch (error) {
@@ -58,10 +130,30 @@ export default function App() {
   const [isAnonymousPost, setIsAnonymousPost] = useState(false);
   const [showNewChatModal, setShowNewChatModal] = useState(false);
   const [userSearchQuery, setUserSearchQuery] = useState('');
+  const [activeCourse, setActiveCourse] = useState('');
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [showWalletModal, setShowWalletModal] = useState(false);
+  const [walletSummary, setWalletSummary] = useState({ nairaBalance: 0, coinBalance: 0 });
+  const [opayStatus, setOpayStatus] = useState('');
+
+  useEffect(() => {
+    if (!user?.isPro) return undefined;
+    let active = true;
+    fetch('/api/v1/wallet/coins', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` },
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (active && payload) setWalletSummary(payload.data || payload);
+      })
+      .catch((error) => console.warn('[Navbar wallet] Balance refresh failed:', error.message));
+    return () => { active = false; };
+  }, [user?.isPro]);
 
   const [avatarPreview, setAvatarPreview] = useState(() => {
+    const token = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
-    if (!savedUser) return null;
+    if (!token || !savedUser) return null;
     try {
       return JSON.parse(savedUser).avatar || null;
     } catch (error) {
@@ -81,6 +173,8 @@ export default function App() {
   const [messageMedia, setMessageMedia] = useState(null);
 
   const [directoryUsers, setDirectoryUsers] = useState([]);
+  const [fieldPeers, setFieldPeers] = useState([]);
+  const [newsUpdates, setNewsUpdates] = useState([]);
 
   const timerRef = useRef(null);
   const mobileNavTimerRef = useRef(null);
@@ -99,6 +193,89 @@ export default function App() {
   });
 
   const recentVisitors = [];
+
+  const updateProStatus = (newIsPro) => {
+    setUser((previousUser) => {
+      const updatedUser = {
+        ...previousUser,
+        isPro: newIsPro,
+        subscription: {
+          ...previousUser?.subscription,
+          isPro: newIsPro,
+          tier: newIsPro ? 'pro' : 'free',
+        },
+      };
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      return updatedUser;
+    });
+
+    /* Payment status is synchronized only from the verified server status endpoint. */
+    /*
+    try {
+      const token = localStorage.getItem('token');
+      await fetch('/api/v1/wallet/pro/status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ isPro: newIsPro })
+      });
+    } catch (err) {
+      console.warn('[Pro status sync] Backend sync warning:', err.message);
+    }
+    */
+  };
+
+  const handleActivatePro = async () => {
+    setOpayStatus('Preparing your ₦2,000 NGN OPay checkout...');
+    const payload = {
+      userId: user.id,
+      amount: 2000,
+      currency: 'NGN',
+      plan: 'PRO_MONTHLY',
+      reference: `pro_${user.id}_${Date.now()}`,
+    };
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/v1/wallet/pro/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || `OPay checkout unavailable (${response.status})`);
+      }
+      setOpayStatus(data.checkoutUrl ? 'OPay checkout is ready. Continue securely to activate Pro.' : 'OPay payment initialized. Pro status will update after confirmation.');
+      if (data.checkoutUrl) window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer');
+      let attempts = 0;
+      const statusTimer = window.setInterval(async () => {
+        attempts += 1;
+        try {
+          const statusResponse = await fetch('/api/v1/wallet/pro/status', {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+          });
+          const statusData = await statusResponse.json().catch(() => ({}));
+          if (statusResponse.ok && statusData.isPro) {
+            updateProStatus(true);
+            setOpayStatus('Pro activated successfully. Welcome to the Classic Pro Dark Ambience.');
+            window.clearInterval(statusTimer);
+          }
+        } catch (statusError) {
+          console.warn('[Pro subscription] Status check failed:', statusError.message);
+        }
+        if (attempts >= 12) window.clearInterval(statusTimer);
+      }, 5000);
+    } catch (error) {
+      console.error('[Pro subscription] OPay initialization failed:', error);
+      setOpayStatus('OPay checkout is temporarily unavailable. Please try again or use Dev Mode below.');
+    }
+  };
 
   useEffect(() => {
     const showMobileFooter = () => {
@@ -136,13 +313,62 @@ export default function App() {
               username: cleanUsername,
               avatar: u.avatarUrl || '',
               fieldOfStudy: u.fieldOfStudy || 'Student',
-              field: u.fieldOfStudy || 'Student'
+              field: u.fieldOfStudy || 'Student',
+              role: u.role
             };
           }));
         }
       })
       .catch(() => {});
   }, [showNewChatModal, userSearchQuery]);
+
+  useEffect(() => {
+    if (!user?.id || !user?.fieldOfStudy) return undefined;
+    const userCourses = getActiveCourses(user);
+    const field = String(activeCourse && userCourses.includes(activeCourse) ? activeCourse : userCourses[0] || user.fieldOfStudy.split('/')[0]).trim();
+    if (!field) return undefined;
+    let active = true;
+    fetch(`/api/explore/users/search?field=${encodeURIComponent(field)}&excludeId=${encodeURIComponent(user.id)}`)
+      .then((response) => (response.ok ? response.json() : []))
+      .then((users) => {
+        if (!active || !Array.isArray(users)) return;
+        const normalizedField = field.toLowerCase();
+        setFieldPeers(users
+          .filter((peer) => String(peer.fieldOfStudy || '').toLowerCase().includes(normalizedField))
+          .map((peer) => ({
+            id: peer.id,
+            name: peer.fullName || 'LearnLite User',
+            avatar: peer.avatarUrl || '',
+            field: peer.fieldOfStudy || field,
+            role: peer.role
+          })));
+      })
+      .catch((error) => console.warn('[Peer directory] Failed to load peers:', error.message));
+    return () => { active = false; };
+  }, [user?.id, user?.fieldOfStudy, activeCourse]);
+
+  useEffect(() => {
+    const requestedField = activeCourse || String(user?.fieldOfStudy || '').split('/')[0].trim();
+    if (!requestedField) return undefined;
+    let active = true;
+    fetch(`/api/posts?userId=${encodeURIComponent(user?.id || '')}&field=${encodeURIComponent(requestedField)}`)
+      .then((response) => (response.ok ? response.json() : { posts: [] }))
+      .then((payload) => {
+        if (!active) return;
+        const updates = (Array.isArray(payload?.posts) ? payload.posts : [])
+          .filter((post) => post.isAiGenerated || post.author?.toLowerCase?.().includes('learnlite'))
+          .slice(0, 3)
+          .map((post) => ({
+            id: post.id,
+            title: post.title || post.headline || 'Industry update',
+            summary: post.content || post.summary || '',
+            time: post.createdAt ? formatRelativeTime(post.createdAt) : 'Today'
+          }));
+        setNewsUpdates(updates);
+      })
+      .catch((error) => console.warn('[News sidebar] Failed to load updates:', error.message));
+    return () => { active = false; };
+  }, [activeCourse, user?.fieldOfStudy, user?.id]);
 
   useEffect(() => {
     if (!user) return;
@@ -197,8 +423,20 @@ export default function App() {
       ...updatedUser,
       hasCompletedOnboarding: true,
     };
+
     setUser(finalUser);
     localStorage.setItem('user', JSON.stringify(finalUser));
+  };
+
+  const handleRoleComplete = (role) => {
+    setUser((previousUser) => {
+      const updatedUser = {
+        ...previousUser,
+        ...(typeof role === 'object' ? role : { role }),
+      };
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      return updatedUser;
+    });
   };
 
   const handleAvatarUpload = (e) => {
@@ -470,31 +708,79 @@ export default function App() {
     return () => cancelAnimationFrame(frame);
   }, [activeConversationId, activeMessageCount]);
 
+  if (window.location.pathname === '/privacy') {
+    return <Privacy />;
+  }
+
   if (!user) {
-    return <Login onLoginSuccess={handleLoginSuccess} />;
+    return (
+      <>
+        <Login onLoginSuccess={handleLoginSuccess} />
+        <CookieBanner user={null} />
+      </>
+    );
+  }
+
+  const needsRoleSelect = !user.role || user.role === 'STUDENT';
+  if (needsRoleSelect) {
+    return <RoleSelectModal onComplete={handleRoleComplete} />;
   }
 
   const needsOnboarding = !user.hasCompletedOnboarding && !user.fieldOfStudy;
   if (needsOnboarding) {
     return <Onboarding onComplete={handleOnboardingComplete} user={user} />;
   }
+  if (window.location.pathname.startsWith('/mentor/')) {
+    return <InstructorGroupChat />;
+  }
 
   const studentName = user.fullName || user.name || 'Student';
   const rawFieldOfStudy = user.fieldOfStudy || 'Student Workspace';
   const userFieldsList = rawFieldOfStudy.split('/').map(f => f.trim()).filter(Boolean);
+  const activeCourses = getActiveCourses(user);
+  const selectedCourse = activeCourse && activeCourses.includes(activeCourse)
+    ? activeCourse
+    : activeCourses[0] || userFieldsList[0] || 'Cybersecurity';
+  const isEliteBuilder = user.role === 'ELITE_BUILDER';
+  const isPro = !isEliteBuilder && isProUser(user);
+  const tierBadge = getTierBadge(user);
+  const isolatedCreatorPosts = creatorPosts.filter((post) =>
+    String(post.field || '').trim().toLowerCase() === selectedCourse.trim().toLowerCase()
+  );
 
   const filteredFeedPosts = profileFeedFilter === 'all'
     ? feedPosts
     : feedPosts.filter(p => p.field?.toLowerCase().includes(profileFeedFilter.toLowerCase()) || p.author === studentName);
 
-  const navItems = [
-    { label: 'Home Feed', icon: Home },
-    { label: 'Explore Courses', icon: Compass },
-    { label: 'Inbox', icon: MessageCircle },
-    { label: 'Wallet & Funds', icon: WalletCards },
-    { label: 'My Profile', icon: UserRound },
-    { label: 'Notifications', icon: Bell },
-  ];
+  const isInstructor = user.role === 'INSTRUCTOR';
+  const navItems = isEliteBuilder
+    ? [
+      { label: 'Home Feed', icon: Home },
+      { label: 'Instructor Gigs', icon: BriefcaseBusiness },
+      { label: 'My Profile', icon: UserRound },
+      { label: 'Notifications', icon: Bell },
+    ]
+    : isInstructor
+    ? [
+      { label: 'Home Feed', icon: Home },
+      { label: 'Instructor Workspace', icon: FileText },
+      { label: 'My Profile', icon: UserRound },
+      { label: 'Notifications', icon: Bell },
+    ]
+    : [
+      { label: 'Home Feed', icon: Home },
+      { label: 'Explore Courses', icon: Compass },
+      { label: 'Instructor Roadmaps', icon: BookOpen },
+      { label: 'Instructors', icon: Shield },
+      { label: 'Inbox', icon: MessageCircle },
+      { label: 'Wallet & Funds', icon: WalletCards },
+      { label: 'My Profile', icon: UserRound },
+      { label: 'Notifications', icon: Bell },
+    ];
+
+  if (['ADMIN', 'CONTENT_ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    navItems.push({ label: 'Moderate Roadmaps', icon: Shield });
+  }
 
   const filteredDirectoryUsers = directoryUsers.filter(u =>
     (u.name || '').toLowerCase().includes(userSearchQuery.toLowerCase()) ||
@@ -503,10 +789,11 @@ export default function App() {
   );
 
   return (
-    <div className="h-[100dvh] min-h-[100dvh] w-full bg-slate-950 text-slate-100 flex flex-col md:flex-row overflow-hidden selection:bg-indigo-500 selection:text-white relative">
+    <div className={`h-[100dvh] min-h-[100dvh] w-full bg-black text-slate-100 flex flex-col md:flex-row overflow-hidden selection:bg-indigo-500 selection:text-white relative ${isPro ? 'pro-theme' : ''}`}>
+      <CookieBanner user={user} />
       
       {/* Mobile Sticky Header Bar */}
-      <header className={`md:hidden fixed inset-x-0 top-0 z-50 h-16 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl shadow-lg shadow-black/10 ${activeTab === 'Inbox' && activeChatUser ? 'hidden' : 'flex'}`}>
+      <header className={`md:hidden fixed inset-x-0 top-0 z-50 ${isPro ? 'h-20' : 'h-16'} border-b border-slate-800 bg-[#0B0F17]/95 backdrop-blur-xl ${activeTab === 'Inbox' && activeChatUser ? 'hidden' : 'flex'}`}>
         <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Logo showText={false} className="h-10 w-10 shrink-0" />
@@ -518,6 +805,25 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-1 text-slate-300">
+            {isEliteBuilder ? (
+            <button
+              type="button"
+              onClick={() => setShowWalletModal(true)}
+              className="flex h-9 items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 text-[10px] font-black text-emerald-300"
+              title="Open wallet"
+            >
+              ₦ Wallet
+            </button>
+            ) : !isPro && (
+            <button
+              type="button"
+              onClick={() => setShowPremiumModal(true)}
+              className="flex h-9 items-center gap-1 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 px-3 text-[10px] font-black text-slate-950 shadow-md transition hover:opacity-90"
+              title="Upgrade to Pro"
+            >
+              ⚡ Go Pro
+            </button>
+            )}
             <button
               type="button"
               onClick={() => setActiveTab('My Profile')}
@@ -542,7 +848,7 @@ export default function App() {
       </header>
 
       {/* Left Sidebar (Desktop) */}
-      <aside className="w-72 hidden md:flex flex-col justify-between p-5 border-r border-slate-800/80 bg-slate-950 h-full shrink-0 overflow-y-auto">
+      <aside className="w-72 hidden md:flex flex-col justify-between p-5 border-r border-slate-800 h-full shrink-0 overflow-y-auto bg-black">
         <div className="space-y-6">
           <div className="flex items-center gap-3 px-2">
             <Logo showText={false} className="h-10 w-10 shrink-0" />
@@ -551,16 +857,38 @@ export default function App() {
               <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Edutainment Hub</span>
             </div>
           </div>
-          <nav className="space-y-1.5">
+          <nav className="space-y-0.5">
             {navItems.map((item) => {
               const isActive = activeTab === item.label;
               const Icon = item.icon;
+              if (item.label === 'Wallet & Funds') {
+                return (
+                  <button
+                    key={item.label}
+                    onClick={() => ((isPro || isEliteBuilder) ? setShowWalletModal(true) : setShowPremiumModal(true))}
+                    className={`w-full flex items-center justify-between gap-3.5 border-b border-slate-800/60 px-3 py-3 font-bold text-sm transition-all ${
+                      (isPro || isEliteBuilder) ? 'text-emerald-300' : 'text-cyan-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3.5">
+                      {(isPro || isEliteBuilder) ? <WalletCards size={19} /> : <Zap size={19} />}
+                      <span>{(isPro || isEliteBuilder) ? '₦ Wallet' : 'Go Pro'}</span>
+                    </span>
+                    {(isPro || isEliteBuilder) && (
+                      <span className="flex items-center gap-1 text-[10px]">
+                        ₦{Number(walletSummary.nairaBalance ?? user.wallet?.balance ?? 0).toLocaleString()}
+                        <span className="text-yellow-300">{Number(walletSummary.coinBalance || 0)} 🪙</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              }
               return (
                 <button
                   key={item.label}
                   onClick={() => setActiveTab(item.label)}
-                  className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl font-bold text-sm transition-all ${
-                    isActive ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25' : 'text-slate-400 hover:text-white hover:bg-slate-900/90'
+                  className={`w-full flex items-center gap-3.5 border-b border-slate-800/60 px-3 py-3 font-bold text-sm transition-all ${
+                  isActive ? 'border-l-2 border-indigo-400 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-900/50'
                   }`}
                 >
                   <Icon size={19} strokeWidth={isActive ? 2.4 : 1.8} />
@@ -573,7 +901,7 @@ export default function App() {
         <div className="space-y-4">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs text-red-400 hover:bg-red-500/10 transition-all border border-red-500/20"
+            className="w-full flex items-center justify-center gap-2 border border-red-500/30 px-4 py-2.5 font-bold text-xs text-red-400 transition-all hover:bg-red-500/10"
           >
             <span>Sign Out</span>
           </button>
@@ -581,24 +909,86 @@ export default function App() {
       </aside>
 
       {/* Center Main Content Area */}
-      <main className={`flex-1 h-full min-h-0 min-w-0 p-3 sm:p-6 overflow-hidden ${
+      <main className={`flex-1 h-full min-h-0 min-w-0 overflow-hidden bg-black ${
         activeTab === 'Inbox' && activeChatUser
           ? 'pt-0 pb-6 md:pt-6 md:pb-6'
-          : 'overflow-y-auto overscroll-contain pt-16 pb-28 sm:pt-20 sm:pb-28 md:pb-28 md:border-r border-slate-800/80 md:pt-6 bg-slate-950'
+          : `overflow-y-auto overscroll-contain ${isPro ? 'pt-20' : 'pt-16'} pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pt-20 sm:pb-28 md:pb-28 md:border-r md:pt-6 border-slate-800 bg-black`
       }`}>
-        <div className="w-full h-full min-h-0 max-w-3xl mx-auto flex flex-col">
+        <div className="w-full h-full min-h-0 max-w-3xl mx-auto flex flex-col border-x border-slate-800">
           {activeTab === 'Home Feed' && (
-            <PulseFeed 
-              userId={user.id} 
-              userField={userFieldsList[0] || (typeof user.fieldOfStudy === 'string' ? user.fieldOfStudy.replace(/[\[\]"]/g, '').split(',')[0].trim() : 'Cybersecurity')} 
-              additionalPosts={creatorPosts} 
-            />
+            <div>
+              <div className="border-b border-slate-800 bg-black px-4 py-3 sm:px-5">
+                <div className="flex min-w-0 items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
+                    <h1 className="truncate text-[15px] font-black text-white sm:text-lg">{selectedCourse}</h1>
+                    <span className="hidden rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300 sm:inline-flex">Active</span>
+                  </div>
+                  <label className="flex shrink-0 items-center gap-2 text-[10px] font-semibold text-slate-400">
+                    <span className="sr-only">Active course</span>
+                    <select
+                      value={selectedCourse}
+                      onChange={(event) => setActiveCourse(event.target.value)}
+                      className="max-w-[145px] rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1.5 text-[11px] font-bold text-white outline-none transition focus:border-indigo-500"
+                    >
+                      {activeCourses.slice(0, MAX_ACTIVE_COURSES).map((course) => (
+                        <option key={course} value={course}>{course}</option>
+                      ))}
+                    </select>
+                    <span className="hidden whitespace-nowrap text-[10px] text-slate-500 sm:inline">{activeCourses.length}/{MAX_ACTIVE_COURSES}</span>
+                  </label>
+                </div>
+                <div className="mt-2 flex gap-5 text-xs font-semibold text-slate-500">
+                  <button type="button" className="border-b-2 border-indigo-400 pb-1 text-white">For You</button>
+                  <button type="button" className="pb-1 hover:text-white">Following</button>
+                </div>
+              </div>
+              <PulseFeed
+                userId={user.id}
+                userField={selectedCourse}
+                additionalPosts={isolatedCreatorPosts}
+                isPro={isPro}
+                userName={studentName}
+                userAvatar={avatarPreview}
+                user={user}
+              />
+            </div>
           )}
 
           {/* AI Roadmap & Custom Curriculum Explorer */}
-          {activeTab === 'Explore Courses' && (
-            <RoadmapExplore />
+          {activeTab === 'Explore Courses' && !isInstructor && (
+            <RoadmapExplore isPro={isPro} userCourses={activeCourses} />
           )}
+
+          {activeTab === 'Instructor Workspace' && isInstructor && (
+            <div className="space-y-6">
+              <div>
+                <h1 className="text-2xl font-black text-white">Instructor Workspace</h1>
+                <p className="mt-1 text-sm text-slate-400">Publish human-crafted roadmaps and manage your instructor account.</p>
+              </div>
+              <InstructorUploadView />
+            </div>
+          )}
+
+          {activeTab === 'Instructor Roadmaps' && !isInstructor && !isEliteBuilder && <InstructorRoadmapBrowse />}
+          {activeTab === 'Instructor Gigs' && isEliteBuilder && (
+            <EliteBuilderGigs
+              user={user}
+              onRenew={async () => {
+                const response = await API.post('/v1/elite-builder/subscription/checkout');
+                if (response.data?.checkoutUrl) window.location.assign(response.data.checkoutUrl);
+                else if (response.data?.user) handleRoleComplete(response.data.user);
+              }}
+            />
+          )}
+
+          {activeTab === 'Instructors' && !isInstructor && <InstructorDirectory />}
+
+          {activeTab === 'Upload Roadmap' && user.role === 'INSTRUCTOR' && <InstructorUploadView />}
+
+          {activeTab === 'Moderate Roadmaps' && ['ADMIN', 'CONTENT_ADMIN', 'SUPER_ADMIN'].includes(user.role) && <AdminReviewPanel />}
+
+          {activeTab === 'Mentor Group' && <InstructorGroupChat />}
 
           {/* Notifications Tab */}
           {activeTab === 'Notifications' && (
@@ -640,8 +1030,10 @@ export default function App() {
 
           {/* Chat Tab */}
           {activeTab === 'Inbox' && (
-            <div className={`grid min-h-0 grid-cols-1 md:grid-cols-3 bg-[#0b141a] md:border md:border-slate-800 md:rounded-3xl overflow-hidden md:shadow-2xl animate-in fade-in duration-200 w-full ${
-              activeChatUser ? 'fixed inset-0 z-40 h-[100dvh] max-h-[100dvh] md:relative md:inset-auto md:z-auto md:h-[78vh] md:max-h-none' : 'h-[calc(100dvh-152px)] min-h-0 md:h-[78vh]'
+            <div className={`grid min-h-0 grid-cols-1 md:grid-cols-3 bg-[#0b141a] border border-slate-800 rounded-3xl overflow-hidden shadow-2xl animate-in fade-in duration-200 w-full ${
+              activeChatUser
+                ? 'fixed inset-0 z-[60] m-auto h-[100dvh] max-h-[100dvh] bg-slate-950/80 p-2 backdrop-blur-md sm:p-6 md:h-[min(680px,calc(100dvh-3rem))] md:max-w-5xl'
+                : 'h-[calc(100dvh-152px)] md:h-[78vh]'
             }`}>
               
               {/* Chat List */}
@@ -739,16 +1131,14 @@ export default function App() {
                             isActive ? 'bg-[#2a3942]' : 'hover:bg-[#202c33]/60'
                           }`}
                         >
-                          <div className="w-11 h-11 rounded-full bg-slate-700 flex items-center justify-center text-lg shrink-0 border border-slate-600">
-                            {chat.avatar || chat.name[0]}
-                          </div>
+                          <SafeAvatar src={chat.avatar} name={chat.name} />
                           <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-baseline">
-                              <h4 className="text-xs font-bold text-white truncate">{chat.name}</h4>
+                              <h4 className="block max-w-[180px] truncate text-xs font-bold text-white">{getSafeDisplayName(chat.name)}</h4>
                               <span className="text-[10px] text-slate-400">{lastMsg?.time || ''}</span>
                             </div>
-                            <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                              {lastMsg?.text || (lastMsg?.media ? '[Media attachment]' : 'No messages yet')}
+                            <p className="mt-0.5 block max-w-[180px] truncate overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-slate-400">
+                              {getMessagePreview(lastMsg)}
                             </p>
                           </div>
                         </div>
@@ -760,7 +1150,7 @@ export default function App() {
 
               {/* Chat View */}
               <div className={`md:col-span-2 bg-[#0b141a] flex flex-col h-full min-h-0 relative overflow-hidden ${
-                activeChatUser ? 'flex col-span-1 fixed inset-0 z-40 h-[100dvh] max-h-[100dvh] md:relative md:inset-auto md:z-auto md:h-full' : 'hidden md:flex'
+                activeChatUser ? 'flex col-span-1 min-w-0' : 'hidden md:flex'
               }`}>
                 <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
                 {activeConversation ? (
@@ -778,25 +1168,36 @@ export default function App() {
                       >
                         <X size={20} />
                       </button>
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-600 bg-slate-700 text-base text-white">
-                        {activeConversation.avatar || activeConversation.name?.[0] || ''}
-                      </div>
+                      <SafeAvatar src={activeConversation.avatar} name={activeConversation.name} size="h-10 w-10" textSize="text-base" />
                       <div className="min-w-0 flex-1 leading-tight">
-                        <div className="truncate text-[13px] font-bold text-white">{activeConversation.name}</div>
+                        <div className="truncate text-[13px] font-bold text-white">{getSafeDisplayName(activeConversation.name)}</div>
                         <div className="truncate text-[10px] font-medium text-emerald-400">{activeConversation.field || 'Active now'}</div>
                       </div>
                     </div>
 
-                    <div className="hidden md:flex p-3 bg-[#202c33] border-b border-slate-800 items-center justify-between relative z-10 shrink-0">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-sm border border-slate-600 text-white">
-                          {activeConversation.avatar || activeConversation.name[0]}
-                        </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-white">{activeConversation.name}</h4>
-                          <span className="text-[10px] text-emerald-400">{activeConversation.field}</span>
+                    <div className="hidden md:flex min-w-0 h-[68px] shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-[#202c33] px-4 py-3 relative z-10">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <SafeAvatar src={activeConversation.avatar} name={activeConversation.name} size="h-10 w-10" textSize="text-sm" />
+                        <div className="min-w-0 leading-tight">
+                          <h4 className="truncate text-sm font-bold text-white">{getSafeDisplayName(activeConversation.name)}</h4>
+                          <span className="mt-1 block truncate text-[10px] font-medium text-emerald-400">
+                            {activeConversation.role === 'INSTRUCTOR' ? 'Big Boy · Instructor' : activeConversation.role === 'LEARNER' ? 'Junior Boy · Learner' : activeConversation.field || 'Active now'}
+                          </span>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMessageInput('');
+                          setMessageMedia(null);
+                          setActiveChatUser(null);
+                        }}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                        title="Close chat"
+                        aria-label="Close chat"
+                      >
+                        <X size={18} />
+                      </button>
                     </div>
 
                     <div className="min-h-0 flex-1 w-full overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-2.5 relative z-10 bg-[#0b141a] box-border">
@@ -917,6 +1318,10 @@ export default function App() {
                   }))
                 }
               />
+              <div className="border-t border-slate-800 pt-6">
+                <h3 className="mb-4 text-lg font-bold text-white">Coins & Rewards</h3>
+                <CoinPanel />
+              </div>
             </div>
           )}
 
@@ -961,7 +1366,14 @@ export default function App() {
                       )}
                     </div>
                     <div className="space-y-1.5 overflow-hidden">
-                      <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight truncate">{studentName}</h2>
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight truncate">{studentName}</h2>
+                        <span className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold ${tierBadge.className}`}>
+                          <span aria-hidden="true">{tierBadge.shape}</span>
+                          {tierBadge.label}
+                        </span>
+                        {isPro && <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold text-emerald-300">PRO</span>}
+                      </div>
                       <p className="text-xs sm:text-sm text-slate-400 font-medium">Building modern applications and securing digital ecosystems</p>
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {userFieldsList.map((field, idx) => (
@@ -1186,12 +1598,17 @@ export default function App() {
       </main>
 
       {/* Right Sidebar (Desktop) */}
-      <aside className="w-80 hidden lg:flex flex-col gap-6 p-6 h-full bg-slate-950 shrink-0 overflow-y-auto">
+      <aside className="w-80 hidden lg:flex flex-col gap-0 border-l border-slate-800 bg-black h-full shrink-0 overflow-y-auto">
+        <div className="border-b border-slate-800 p-4">
+          <label className="flex items-center gap-2 border border-slate-800 bg-[#0B0F17] px-3 py-2 text-xs text-slate-500">
+            <Compass size={14} />
+            <span className="sr-only">Search LearnLite</span>
+            <input type="search" placeholder="Search LearnLite" className="w-full bg-transparent text-xs text-white outline-none placeholder:text-slate-600" />
+          </label>
+        </div>
         <div
           onClick={() => setActiveTab('My Profile')}
-          className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-all group ${
-            activeTab === 'My Profile' ? 'bg-indigo-600/10 border-indigo-500' : 'bg-slate-900/80 border-slate-800 hover:border-indigo-500/50'
-          }`}
+          className="flex cursor-pointer items-center justify-between border-b border-slate-800 p-4 transition-all group hover:bg-slate-900/40"
         >
           <div className="flex items-center gap-3">
             {avatarPreview ? (
@@ -1206,38 +1623,85 @@ export default function App() {
               <p className="text-[11px] text-slate-400">3 Day Streak</p>
             </div>
           </div>
-          <span className="text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-2.5 py-1 rounded-md">
-            Profile
-          </span>
+          <span className="text-lg text-slate-500">•••</span>
         </div>
 
-        <div className="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
+        <div className="space-y-4 border-b border-slate-800 p-4">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Suggested Spaces</span>
-            <button className="text-xs text-indigo-400 font-bold hover:underline">See All</button>
+            <span className="text-xs font-bold text-slate-300">Today's News</span>
+            <span className="text-[10px] text-slate-600">{selectedCourse}</span>
           </div>
-          <div className="space-y-3.5">
-            {[
-              { name: 'Cybersec Lab', topic: 'Ethical Hacking', avatar: '🛡️' },
-              { name: 'Node.js Builders', topic: 'Backend APIs', avatar: '⚡' },
-              { name: 'UI/UX Collective', topic: 'Design Systems', avatar: '🎨' },
-            ].map((hub, idx) => (
-              <div key={idx} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs border border-slate-700">
-                    {hub.avatar}
+          <div className="space-y-3">
+            {(newsUpdates.length ? newsUpdates : [{ id: 'fallback-news', title: `${selectedCourse} industry updates`, summary: 'Fresh learning updates will appear here as the news sync runs.', time: 'Today' }]).map((news) => (
+              <article key={news.id} className="border-b border-slate-800/70 pb-3 last:border-0 last:pb-0">
+                <h5 className="line-clamp-2 text-xs font-bold leading-snug text-white">{news.title}</h5>
+                <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-slate-500">{news.summary}</p>
+                <span className="mt-1 block text-[9px] text-indigo-400">{news.time} · @learnlite</span>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-3 border-b border-slate-800 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Fellow Users in Your Field</span>
+            <span className="text-[10px] text-slate-500">{fieldPeers.length}</span>
+          </div>
+          <div className="space-y-2">
+            {fieldPeers.length === 0 ? (
+              <p className="py-2 text-[11px] leading-relaxed text-slate-500">No peers are active in {selectedCourse} yet.</p>
+            ) : fieldPeers.slice(0, 6).map((peer) => (
+              <div key={peer.id} className="flex items-center gap-2.5 rounded-xl border border-slate-800/70 bg-slate-950/30 p-2">
+                {peer.avatar ? (
+                  <img src={peer.avatar} alt="" className="h-8 w-8 rounded-full object-cover border border-slate-700" />
+                ) : (
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
+                    {peer.name[0]}
                   </div>
-                  <div>
-                    <h5 className="text-xs font-bold text-white">{hub.name}</h5>
-                    <p className="text-[10px] text-slate-400">{hub.topic}</p>
-                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold text-white">{peer.name}</p>
+                  <p className="truncate text-[10px] text-slate-500">{peer.role === 'INSTRUCTOR' ? 'Big Boy · Instructor' : 'Junior Boy · Learner'}</p>
                 </div>
-                <button className="text-xs text-indigo-400 hover:text-white font-bold px-3 py-1 bg-slate-800 hover:bg-indigo-600 rounded-lg transition-all">
-                  Join
+                <button
+                  type="button"
+                  onClick={() => handleSelectDirectoryUser(peer)}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 transition hover:bg-indigo-500 hover:text-white"
+                  title={`Message ${peer.name}`}
+                  aria-label={`Message ${peer.name}`}
+                >
+                  <MessageCircle size={14} />
                 </button>
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="border-b border-slate-800 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-300">Suggested Spaces</span>
+            <span className="text-[10px] text-indigo-400">See all</span>
+          </div>
+          <div className="mt-3 space-y-3">
+            {['Cybersec Lab', 'Node.js Builders', 'UI/UX Collective'].map((space) => (
+              <div key={space} className="flex items-center justify-between text-xs">
+                <span className="text-slate-300">{space}</span>
+                <button type="button" className="text-[10px] font-bold text-indigo-400 hover:text-white">Join</button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-auto border-t border-slate-800 p-4">
+          {isPro ? (
+            <button type="button" onClick={() => setShowWalletModal(true)} className="w-full border border-emerald-500/30 px-3 py-2 text-left text-xs text-emerald-300">
+              Pro member · Wallet & Coins
+            </button>
+          ) : (
+            <button type="button" onClick={() => setShowPremiumModal(true)} className="w-full border border-indigo-500/40 px-3 py-2 text-left text-xs font-bold text-indigo-300">
+              Upgrade to Pro →
+            </button>
+          )}
         </div>
       </aside>
 
@@ -1419,10 +1883,15 @@ export default function App() {
         activeTab === 'Inbox' && activeChatUser ? 'hidden' : (showMobileNav ? 'translate-y-0' : 'translate-y-full pointer-events-none')
       }`}>
         <nav className="flex h-[72px] w-full items-center justify-around rounded-full border border-slate-700/80 bg-slate-900/90 px-3 pb-[env(safe-area-inset-bottom)] shadow-2xl shadow-black/40 backdrop-blur-xl">
-          {[
-            { label: 'Home Feed', icon: Home },
-            { label: 'Explore Courses', icon: Compass },
-          ].map((item) => {
+          {(isInstructor
+            ? [
+              { label: 'Home Feed', icon: Home },
+              { label: 'Instructor Workspace', icon: FileText },
+            ]
+            : [
+              { label: 'Home Feed', icon: Home },
+              { label: 'Explore Courses', icon: Compass },
+            ]).map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.label;
             return (
@@ -1453,7 +1922,6 @@ export default function App() {
 
           {[
             { label: 'Inbox', icon: MessageCircle },
-            { label: 'Wallet & Funds', icon: WalletCards },
           ].map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.label;
@@ -1472,8 +1940,75 @@ export default function App() {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => (isPro ? setShowWalletModal(true) : setShowPremiumModal(true))}
+            className={isPro
+              ? 'flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-black text-emerald-300 transition hover:bg-emerald-500/20'
+              : 'flex h-11 min-w-11 items-center justify-center rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 px-2 text-[10px] font-black text-slate-950 shadow-md transition hover:opacity-90'}
+            title={isPro ? 'Open wallet and coin balances' : 'Upgrade to Pro'}
+            aria-label={isPro ? 'Open wallet and coin balances' : 'Upgrade to Pro'}
+          >
+            {isPro ? (
+              <WalletCards size={21} strokeWidth={1.8} />
+            ) : '⚡ Go Pro'}
+          </button>
         </nav>
       </div>
+
+      {showPremiumModal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+          <div className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl ${isPro ? 'border-cyan-500/20 bg-[#090D16]' : 'border-indigo-500/30 bg-slate-900'}`}>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isPro ? 'text-cyan-300' : 'text-indigo-300'}`}>
+                  {isPro ? 'Premium membership' : 'LearnLite Pro'}
+                </p>
+                <h2 className="mt-1 text-2xl font-black text-white">{isPro ? 'Premium 👑' : 'Upgrade to Pro ⚡'}</h2>
+                <p className="mt-1 text-sm text-slate-400">₦2,000/month</p>
+              </div>
+              <button type="button" onClick={() => setShowPremiumModal(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700" aria-label="Close premium modal">✕</button>
+            </div>
+
+            <div className="mt-5 grid gap-2">
+              {[
+                ['♛', 'Royalty Pool contribution badge'],
+                ['◐', 'Classic Pro Dark Ambience theme'],
+                ['▣', 'Pro roadmap slide downloads'],
+                ['✦', 'Custom AI course feeds'],
+              ].map(([icon, benefit]) => (
+                <div key={benefit} className={`flex items-center gap-3 rounded-xl border p-3 text-xs font-semibold ${isPro ? 'border-emerald-500/20 bg-slate-900/80 text-emerald-100' : 'border-slate-700 bg-slate-950/60 text-slate-200'}`}>
+                  <span className="text-base text-cyan-300" aria-hidden="true">{icon}</span>
+                  {benefit}
+                </div>
+              ))}
+            </div>
+
+            {opayStatus && <p className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">{opayStatus}</p>}
+
+            {!isPro && (
+              <button type="button" onClick={handleActivatePro} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-3 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110">
+                <Zap size={16} /> Activate Pro via OPay
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {showWalletModal && (isPro || isEliteBuilder) && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/85 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-3xl rounded-3xl border border-emerald-500/20 bg-[#090D16] p-5 shadow-2xl sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">{isEliteBuilder ? 'Builder wallet' : 'Pro wallet'}</p>
+                <h2 className="mt-1 text-2xl font-black text-white">{isEliteBuilder ? '₦ Wallet & Escrow' : 'Wallet & Coins'}</h2>
+              </div>
+              <button type="button" onClick={() => setShowWalletModal(false)} className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700" aria-label="Close wallet">✕</button>
+            </div>
+            {isEliteBuilder ? <EliteBuilderWallet /> : <Wallet userId={user.id} />}
+          </div>
+        </div>
+      )}
 
     </div>
   );

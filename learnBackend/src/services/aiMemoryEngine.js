@@ -75,7 +75,7 @@ export class AIMemoryEngine {
   /**
    * Generates response incorporating system persona and the last 5 messages of conversation context
    */
-  static async generateBotResponse(groupId, userId, promptText) {
+  static async generateBotResponse(groupId, userId, promptText, { includeQuiz = false } = {}) {
     const [last5MessagesContext, working, longTerm] = await Promise.all([
       this.getShortTermMemory(groupId, 5),
       this.getWorkingMemory(groupId),
@@ -89,7 +89,8 @@ ${last5MessagesContext}
 
 Current User Message: "${promptText}"
 
-Respond accurately to this educational discussion as LearnLite AI. Keep your answer concise (2-4 clear sentences) unless an in-depth code/technical breakdown is requested.`;
+Respond accurately to this educational discussion as LearnLite AI. Keep your answer concise (2-4 clear sentences) unless an in-depth code/technical breakdown is requested.
+${includeQuiz ? 'Because the student tagged @learnlite, finish with one short multiple-choice quiz question and clearly identify the correct answer after the options.' : ''}`;
 
     const botMessage = await callAI(contextPrompt, LEARN_LITE_SYSTEM_INSTRUCTION);
 

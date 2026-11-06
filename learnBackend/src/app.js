@@ -5,13 +5,19 @@ import cors from 'cors';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import onboardingRoutes from './routes/onboardingRoutes.js';
+import marketplaceOnboardingRoutes from './routes/marketplaceOnboardingRoutes.js';
 import roadmapRoutes from './routes/roadmapRoutes.js';
 import exploreRoutes from './routes/exploreRoutes.js';
 import walletRoutes from './routes/walletRoutes.js';
+import coinRoutes from './routes/coinRoutes.js';
 import supportRoutes from './routes/supportRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import feedRoutes from './routes/feedRoutes.js';
 import postRoutes from './routes/postRoutes.js';
+import instructorRoadmapRoutes from './routes/instructorRoadmapRoutes.js';
+import marketplaceAdminRoutes from './routes/marketplaceAdminRoutes.js';
+import { instructorRouter, mentorRouter } from './routes/instructorGroupRoutes.js';
+import eliteBuilderRoutes from './routes/eliteBuilderRoutes.js';
 
 const app = express();
 
@@ -24,13 +30,20 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/onboarding', onboardingRoutes);
+app.use('/api/onboarding', marketplaceOnboardingRoutes);      // Role selection endpoints
 app.use('/api/roadmaps', roadmapRoutes);
-app.use('/api/explore', exploreRoutes);         // <--- This handles /api/explore/topics with your auto-seeding code
+app.use('/api/explore', exploreRoutes);
 app.use('/api/v1/wallet', walletRoutes);
+app.use('/api/v1/wallet', coinRoutes);                        // Coins & OPay deposit
 app.use('/api/v1/support', supportRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/feed', feedRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/v1/instructor/roadmaps', instructorRoadmapRoutes); // Instructor roadmap CRUD
+app.use('/api/v1/admin', marketplaceAdminRoutes);                // Admin moderation panel
+app.use('/api/v1/instructor', instructorRouter);                 // Instructor group token & directory
+app.use('/api/v1/mentor/secure-channel', mentorRouter);          // Secure hash-token group channels
+app.use('/api/v1/elite-builder', eliteBuilderRoutes);
 
 // Base route test
 app.get('/', (req, res) => {

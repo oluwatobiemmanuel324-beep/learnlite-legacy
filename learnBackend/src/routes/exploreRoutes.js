@@ -97,17 +97,31 @@ router.get('/profile/visitors/:userId', async (req, res) => {
 // Search App Directory Users
 router.get('/users/search', async (req, res) => {
   try {
-    const { q } = req.query;
+    const { q = '', field, excludeId } = req.query;
+    const searchTerm = String(q).trim();
+    const fieldTerm = String(field || '').trim();
     const users = await prisma.user.findMany({
       where: {
-        OR: [
-          { fullName: { contains: q, mode: 'insensitive' } },
-          { fieldOfStudy: { contains: q, mode: 'insensitive' } }
-        ]
+        ...(excludeId ? { id: { not: String(excludeId) } } : {}),
+        ...(fieldTerm
+          ? { fieldOfStudy: { contains: fieldTerm, mode: 'insensitive' } }
+          : searchTerm
+            ? {
+                OR: [
+                  { fullName: { contains: searchTerm, mode: 'insensitive' } },
+                  { fieldOfStudy: { contains: searchTerm, mode: 'insensitive' } }
+                ]
+              }
+            : {})
       },
-      select: { id: true, fullName: true, avatarUrl: true, fieldOfStudy: true }
+      select: { id: true, fullName: true, avatarUrl: true, fieldOfStudy: true, role: true, builderStatus: true, subscriptionExpiresAt: true },
+      take: 30
     });
-    res.json(users);
+    res.json(users.map((user) => (
+      user.role === 'ELITE_BUILDER' && (!user.subscriptionExpiresAt || user.subscriptionExpiresAt <= new Date())
+        ? { ...user, builderStatus: 'EXPIRED' }
+        : user
+    )));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

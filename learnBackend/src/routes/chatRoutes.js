@@ -6,6 +6,7 @@ import {
   getUserGroups, 
   queryBotDirect 
 } from '../controllers/chatController.js';
+import { AIMemoryEngine } from '../services/aiMemoryEngine.js';
 import { protect } from '../middlewares/authMiddleware.js';
 
 const router = Router();
@@ -81,7 +82,12 @@ router.post('/ai-tutor', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Prompt is required.' });
     }
     const cleanPrompt = String(prompt).replace(/@learnlite/gi, '').trim() || String(prompt).trim();
-    const reply = await AIMemoryEngine.generateBotResponse('direct-tutoring', userId || 'student', cleanPrompt);
+    const reply = await AIMemoryEngine.generateBotResponse(
+      'direct-tutoring',
+      userId || 'student',
+      cleanPrompt,
+      { includeQuiz: /@learnlite/i.test(String(prompt)) }
+    );
     return res.status(200).json({ success: true, reply });
   } catch (error) {
     console.error('[Chat] POST /ai-tutor error:', error.message);

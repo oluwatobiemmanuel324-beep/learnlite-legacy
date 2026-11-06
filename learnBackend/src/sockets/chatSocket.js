@@ -62,7 +62,7 @@ export const registerChatSocketHandlers = (io) => {
           io.to(groupId).emit('bot_typing', { groupId, isTyping: true });
 
           // Generate response using the AI Memory Engine
-          const botReplyText = await AIMemoryEngine.generateBotResponse(groupId, userId, cleanPrompt);
+          const botReplyText = await AIMemoryEngine.generateBotResponse(groupId, userId, cleanPrompt, { includeQuiz: true });
 
           // Save bot response to database
           const botMessage = await prisma.message.create({

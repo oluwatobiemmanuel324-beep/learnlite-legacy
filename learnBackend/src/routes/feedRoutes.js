@@ -38,13 +38,29 @@ async function callFeedGeminiWithRetry(prompt, retries = 2, delayMs = 1500) {
 
 // GET /api/feed?course=CYBERSECURITY
 router.get('/', async (req, res) => {
-  const { course } = req.query;
+  const { course, category, courseId } = req.query;
 
   try {
+    const categoryFilter = category || course;
+    let where = null;
+    if (courseId) {
+      const selectedCourse = await prisma.course.findUnique({ where: { id: String(courseId) } });
+      where = selectedCourse
+        ? { category: { equals: selectedCourse.category, mode: 'insensitive' } }
+        : { category: { equals: '__NO_MATCHING_COURSE__', mode: 'insensitive' } };
+    } else if (categoryFilter) {
+      where = { category: { equals: String(categoryFilter).trim(), mode: 'insensitive' } };
+    }
+    if (!where) {
+      return res.status(400).json({
+        success: false,
+        error: 'A course scope is required to fetch the feed.'
+      });
+    }
     const posts = await prisma.post.findMany({
-      where: course ? { category: course.toUpperCase() } : {},
+      where,
       include: {
-        author: {
+        user: {
           select: { id: true, fullName: true, role: true },
         },
         comments: true,

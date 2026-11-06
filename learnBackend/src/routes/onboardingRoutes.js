@@ -1,11 +1,11 @@
 import express from 'express';
 import { protect as authenticateToken } from '../middlewares/authMiddleware.js';
 import { PrismaClient } from '@prisma/client';
-import { GoogleGenAI } from '@google/genai';
+import { getOrGenerateCourseRoadmap } from '../services/roadmapService.js';
 
 const prisma = new PrismaClient();
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const router = express.Router();
+const MAX_ACTIVE_COURSES = 4;
 
 router.get('/status', authenticateToken, (req, res) => {
   res.status(200).json({
@@ -57,9 +57,54 @@ router.post('/complete', authenticateToken, async (req, res) => {
       }
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
-      data: { fieldOfStudy: String(primaryStudy) }
+    coursesToSeed = [...new Set(coursesToSeed.map((course) => String(course).trim()).filter(Boolean))];
+    if (coursesToSeed.length === 0) {
+      return res.status(400).json({ success: false, message: 'Select at least one course.' });
+    }
+    if (coursesToSeed.length > MAX_ACTIVE_COURSES) {
+      return res.status(400).json({
+        success: false,
+        message: `You can have a maximum of ${MAX_ACTIVE_COURSES} active courses.`
+      });
+    }
+
+    const activeEnrollments = await prisma.courseEnrollment.count({
+      where: { userId, isActive: true }
+    });
+    const existingCourseNames = await prisma.courseEnrollment.findMany({
+      where: { userId, isActive: true },
+      include: { course: { select: { name: true } } }
+    });
+    const existingNames = new Set(existingCourseNames.map(({ course }) => course.name.toLowerCase()));
+    const newCourseCount = coursesToSeed.filter((course) => !existingNames.has(course.toLowerCase())).length;
+    if (activeEnrollments + newCourseCount > MAX_ACTIVE_COURSES) {
+      return res.status(409).json({
+        success: false,
+        message: `You can have a maximum of ${MAX_ACTIVE_COURSES} active courses.`
+      });
+    }
+
+    const updatedUser = await prisma.$transaction(async (tx) => {
+      const updated = await tx.user.update({
+        where: { id: userId },
+        data: { fieldOfStudy: String(primaryStudy) }
+      });
+
+      for (const courseName of coursesToSeed) {
+        const normalizedName = String(courseName).trim();
+        const course = await tx.course.upsert({
+          where: { name: normalizedName },
+          update: { category: normalizedName.toUpperCase() },
+          create: { name: normalizedName, category: normalizedName.toUpperCase() }
+        });
+        await tx.courseEnrollment.upsert({
+          where: { userId_courseId: { userId, courseId: course.id } },
+          update: { isActive: true },
+          create: { userId, courseId: course.id, isActive: true }
+        });
+      }
+
+      return updated;
     });
 
     // Auto-create communities and join user to each selected focus field
@@ -93,105 +138,7 @@ router.post('/complete', authenticateToken, async (req, res) => {
       }
     }
 
-    for (const courseName of coursesToSeed) {
-      if (!courseName) continue;
-      
-      const trimmedCourse = String(courseName).trim();
-      
-      let roadmap = await prisma.roadmap.findFirst({
-        where: { courseName: trimmedCourse }
-      });
-
-      if (!roadmap) {
-        console.log(`Generating dynamic roadmap for new course: "${trimmedCourse}" via Gemini...`);
-
-        const prompt = `Act as an expert curriculum designer and senior technical instructor. 
-Create a completely custom, professional, and detailed learning roadmap for the course/subject: "${trimmedCourse}".
-Return ONLY a strict JSON object with no markdown wrappers, matching this exact structure:
-{
-  "description": "A comprehensive overview explaining why mastering ${trimmedCourse} is essential and what the student will achieve.",
-  "stages": [
-    {
-      "stageOrder": 1,
-      "title": "Foundational Principles of ${trimmedCourse}",
-      "keyTopics": "Core terminology, fundamental theories, and basic setup",
-      "description": "A deep dive into the absolute essentials and foundational core of ${trimmedCourse}."
-    },
-    {
-      "stageOrder": 2,
-      "title": "Applied Workflows & Practical Implementation",
-      "keyTopics": "Practical methodologies, standard tools, and real-world execution",
-      "description": "Hands-on techniques, problem-solving, and practical workflows for ${trimmedCourse}."
-    },
-    {
-      "stageOrder": 3,
-      "title": "Advanced Mastery, Scaling & Best Practices",
-      "keyTopics": "Advanced strategies, optimization, edge cases, and industry standards",
-      "description": "Expert-level concepts, scaling strategies, and professional mastery of ${trimmedCourse}."
-    }
-  ]
-}`;
-
-        try {
-          const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-          });
-
-          const rawText = response.text.trim();
-          const cleanJson = rawText.replace(/```json/g).replace(/```/g).trim();
-          const parsedRoadmap = JSON.parse(cleanJson);
-
-          roadmap = await prisma.roadmap.create({
-            data: {
-              courseName: trimmedCourse,
-              description: parsedRoadmap.description || `Generated automated learning path for ${trimmedCourse}.`,
-              stages: {
-                create: parsedRoadmap.stages.map((stage) => ({
-                  stageOrder: stage.stageOrder,
-                  title: stage.title,
-                  keyTopics: stage.keyTopics, // Properly mapped to RoadmapStage model
-                  description: stage.description,
-                }))
-              }
-            }
-          });
-          console.log(`Successfully created dynamic roadmap for: "${trimmedCourse}"`);
-        } catch (aiErr) {
-          console.error(`AI Generation failed for "${trimmedCourse}", falling back to default structure:`, aiErr.message);
-          
-          // Safe fallback if AI call encounters issues
-          roadmap = await prisma.roadmap.create({
-            data: {
-              courseName: trimmedCourse,
-              description: `Generated automated learning path and curriculum for ${trimmedCourse}.`,
-              stages: {
-                create: [
-                  { 
-                    title: `Introduction & Core Concepts of ${trimmedCourse}`, 
-                    stageOrder: 1,
-                    keyTopics: 'Core Fundamentals, Terminology',
-                    description: `Foundational principles and setup for ${trimmedCourse}.`
-                  },
-                  { 
-                    title: 'Intermediate Architecture & Practical Setup', 
-                    stageOrder: 2,
-                    keyTopics: 'Practical Application, Workflows',
-                    description: 'Hands-on configuration, tooling, and workflow integration.'
-                  },
-                  { 
-                    title: 'Advanced Security & Performance Optimization', 
-                    stageOrder: 3,
-                    keyTopics: 'Optimization, Best Practices',
-                    description: 'Enterprise-grade scaling, auditing, and best practices.'
-                  }
-                ]
-              }
-            }
-          });
-        }
-      }
-    }
+    await Promise.all(coursesToSeed.map((courseName) => getOrGenerateCourseRoadmap(String(courseName).trim())));
 
     return res.status(200).json({
       success: true,

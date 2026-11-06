@@ -1,6 +1,16 @@
 import { useState, useEffect } from 'react';
+import { Paperclip, Video } from 'lucide-react';
+import AdContainer from './ads/AdContainer';
 
-export default function PulseFeed({ userId, userField = 'Cybersecurity', additionalPosts = [] }) {
+export default function PulseFeed({
+  userId,
+  userField = 'Cybersecurity',
+  additionalPosts = [],
+  isPro = false,
+  userName = 'Student',
+  userAvatar = '',
+  user = null,
+}) {
   const [topic, setTopic] = useState('');
   const [loading, setLoading] = useState(false);
   const [likedPosts, setLikedPosts] = useState({});
@@ -135,9 +145,9 @@ export default function PulseFeed({ userId, userField = 'Cybersecurity', additio
 
   if (feedLoading) {
     return (
-      <div className="space-y-6 w-full">
+      <div className="w-full">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 animate-pulse">
+          <div key={i} className="space-y-3 border-b border-slate-800/60 px-4 py-5 animate-pulse sm:px-5">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-slate-800" />
               <div className="space-y-1.5">
@@ -154,58 +164,63 @@ export default function PulseFeed({ userId, userField = 'Cybersecurity', additio
     );
   }
 
-  const combinedPosts = [...additionalPosts, ...posts];
+  const activeField = String(userField || '').trim().toLowerCase();
+  const scopedAdditionalPosts = additionalPosts.filter((post) => {
+    const postField = String(post.field || post.topic || '').trim().toLowerCase();
+    return postField === activeField;
+  });
+  const combinedPosts = [...scopedAdditionalPosts, ...posts];
 
   return (
-    <div className="space-y-6 w-full">
-      {/* Horizontal Stories Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex gap-4 overflow-x-auto scrollbar-none">
-        {[
-          { name: 'Your Story', avatar: '➕', active: false },
-          { name: userField || 'Field Hub', avatar: '🔐', active: true },
-          { name: 'Practical Video', avatar: '📹', active: true },
-          { name: 'AI Trivia', avatar: '🤖', active: true },
-          { name: 'Architecture', avatar: '🌲', active: false },
-        ].map((story, i) => (
-          <div key={i} className="flex flex-col items-center gap-1.5 min-w-[64px] cursor-pointer">
-            <div className={`w-13 h-13 rounded-full p-[2px] ${story.active ? 'bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-500' : 'bg-slate-800'}`}>
-              <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center text-lg">
-                {story.avatar}
-              </div>
-            </div>
-            <span className="text-[11px] text-slate-300 font-medium truncate w-16 text-center">{story.name}</span>
-          </div>
-        ))}
-      </div>
-
+    <div className="w-full">
       {/* Quick Community Post Input Bar */}
-      <form onSubmit={handleGenerate} className="flex gap-2 bg-slate-900 p-2 rounded-2xl border border-slate-800 shadow-md">
-        <input
-          type="text"
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          placeholder={`Share insight or drop a tutorial in ${userField}...`}
-          className="flex-1 bg-transparent px-4 text-sm text-white focus:outline-none placeholder:text-slate-500"
-        />
-        <button
-          type="submit"
-          disabled={loading || !topic.trim()}
-          className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-600/20 disabled:opacity-50"
-        >
-          {loading ? 'Publishing...' : 'Share Post'}
-        </button>
+      <form onSubmit={handleGenerate} className="flex gap-3 border-b border-slate-800/60 px-4 py-3.5 sm:px-5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 text-sm font-bold text-white">
+          {userAvatar ? <img src={userAvatar} alt={`${userName} avatar`} className="h-full w-full object-cover" /> : userName.charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <input
+            type="text"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            placeholder={isPro ? 'What’s happening in your field?' : `Share insight in ${userField}...`}
+            className="w-full bg-transparent py-1 text-sm text-white outline-none placeholder:text-slate-500"
+          />
+          <div className="mt-2 flex items-center justify-between border-t border-slate-800/50 pt-2">
+            <div className="flex items-center gap-1 text-slate-500">
+              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-indigo-300" title="Attach media" aria-label="Attach media">
+                <Paperclip size={15} />
+              </button>
+              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-indigo-300" title="Add video" aria-label="Add video">
+                <Video size={15} />
+              </button>
+            </div>
+            <button
+              type="submit"
+              disabled={loading || !topic.trim()}
+              className="min-h-8 rounded-full bg-indigo-600 px-4 py-1.5 text-[10px] font-black uppercase tracking-wide text-white transition hover:bg-indigo-500 disabled:opacity-50"
+            >
+              {loading ? 'Posting' : 'Post'}
+            </button>
+          </div>
+        </div>
       </form>
 
+      <AdContainer
+        user={user}
+        adSlot={import.meta.env.VITE_ADSENSE_FEED_SLOT}
+      />
+
       {/* Feed Stream */}
-      <div className="space-y-5">
+      <div>
         {combinedPosts.map((post) => {
           const isLiked = likedPosts[post.id];
           const isSaved = savedPosts[post.id];
 
           return (
-            <article key={post.id} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+            <article key={post.id} className="overflow-hidden border-b border-slate-800/60 bg-transparent">
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800/60">
+              <div className="flex items-center justify-between px-4 py-3.5 sm:px-5">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm border border-slate-700 overflow-hidden">
                     {post.avatar}
@@ -233,7 +248,7 @@ export default function PulseFeed({ userId, userField = 'Cybersecurity', additio
               </div>
 
               {/* Content Box */}
-              <div className="p-5 space-y-3 text-left">
+              <div className="space-y-2.5 px-4 pb-4 text-left">
                 {post.headline && (
                   <h3 className="text-base font-bold text-white leading-snug">{post.headline}</h3>
                 )}
@@ -242,7 +257,7 @@ export default function PulseFeed({ userId, userField = 'Cybersecurity', additio
                 )}
 
                 {post.takeaway && (
-                  <div className="bg-slate-950 border-l-2 border-indigo-500 p-3.5 rounded-r-lg space-y-1">
+                  <div className="border-l-2 border-indigo-500 bg-slate-950/50 p-3 space-y-1">
                     <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">💡 Key Takeaway</span>
                     <p className="text-xs text-slate-300 leading-normal">{post.takeaway}</p>
                   </div>
@@ -276,43 +291,54 @@ export default function PulseFeed({ userId, userField = 'Cybersecurity', additio
 
               {/* Practical User Video Clip Player */}
               {post.media?.type === 'video' && post.media.url && (
-                <div className="mx-5 mb-4 rounded-xl overflow-hidden aspect-video bg-black border border-slate-800 shadow-inner">
-                  <video
-                    src={post.media.url}
-                    controls
-                    playsInline
-                    className="w-full h-full object-cover"
-                    preload="metadata"
-                  />
+                <div className="mx-4 mb-4 overflow-hidden rounded-xl border border-slate-800 bg-black">
+                  {/(youtube\.com|youtu\.be)/i.test(post.media.url) ? (
+                    <iframe
+                      src={post.media.url.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
+                      title={post.headline || 'Educational video'}
+                      className="aspect-video w-full"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video
+                      src={post.media.url}
+                      controls
+                      playsInline
+                      className="w-full h-full object-cover"
+                      preload="metadata"
+                    />
+                  )}
                 </div>
               )}
 
               {/* User Image Media */}
               {post.media?.type === 'image' && post.media.url && (
-                <div className="mx-5 mb-4 rounded-xl overflow-hidden border border-slate-800">
+                <div className="mx-4 mb-4 overflow-hidden rounded-xl border border-slate-800">
                   <img src={post.media.url} alt={post.headline || 'Post media'} className="w-full object-cover max-h-72" />
                 </div>
               )}
 
               {/* Action Bar */}
-              <div className="px-5 py-3 border-t border-slate-800/60 flex items-center justify-between text-slate-400">
+              <div className="flex items-center justify-between border-t border-slate-800/40 px-4 py-3 text-slate-400">
                 <div className="flex items-center gap-5">
-                  <button onClick={() => toggleLike(post.id)} className="flex items-center gap-1.5 hover:text-rose-500 transition-colors">
+                  <button onClick={() => toggleLike(post.id)} className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-rose-500 transition-colors">
                     <span className={`text-base ${isLiked ? 'text-rose-500' : ''}`}>{isLiked ? '❤️' : '🤍'}</span>
                     <span className="text-xs font-semibold text-slate-300">{post.likes + (isLiked ? 1 : 0)}</span>
                   </button>
 
-                  <button className="flex items-center gap-1.5 hover:text-indigo-400 transition-colors">
+                  <button className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-indigo-400 transition-colors">
                     <span className="text-base">💬</span>
                     <span className="text-xs font-semibold text-slate-300">{post.comments}</span>
                   </button>
 
-                  <button onClick={() => alert('Shared to Community Peer Hub!')} className="hover:text-indigo-400 transition-colors">
+                  <button onClick={() => alert('Shared to Community Peer Hub!')} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-indigo-400 transition-colors">
                     <span className="text-base">✈️</span>
                   </button>
                 </div>
 
-                <button onClick={() => toggleSave(post.id)} className="hover:text-white transition-colors">
+                <button onClick={() => toggleSave(post.id)} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-white transition-colors">
                   <span className="text-base">{isSaved ? '🏷️' : '🔖'}</span>
                 </button>
               </div>

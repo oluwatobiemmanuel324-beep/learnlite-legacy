@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { getTierBadge, isProUser } from '../utils/learning';
 
 export default function Profile() {
   const [user, setUser] = useState(null);
@@ -84,12 +85,15 @@ export default function Profile() {
     );
   }
 
+  const tierBadge = getTierBadge(user);
+  const isPro = isProUser(user);
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
+    <div className={`min-h-screen p-6 text-slate-100 md:p-10 ${isPro ? 'bg-[#080b12]' : 'bg-slate-950'}`}>
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Header Banner */}
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 shadow-2xl relative overflow-hidden">
+        <div className={`${isPro ? 'bg-[#101722] border-slate-700/80' : 'bg-slate-900 border-slate-800'} border rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 shadow-2xl relative overflow-hidden`}>
           <div className="w-24 h-24 rounded-full bg-indigo-600 flex items-center justify-center text-3xl font-extrabold text-white overflow-hidden border-4 border-indigo-500/30 shadow-xl">
             {avatarUrl ? (
               <img src={avatarUrl} alt={fullName} className="w-full h-full object-cover" />
@@ -103,6 +107,11 @@ export default function Profile() {
               <span className="text-xs px-3 py-1 bg-indigo-500/10 text-indigo-400 font-bold rounded-full border border-indigo-500/20">
                 {user?.role || 'STUDENT'}
               </span>
+              <span className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-bold ${tierBadge.className}`}>
+                <span aria-hidden="true">{tierBadge.shape}</span>
+                {tierBadge.label}
+              </span>
+              {isPro && <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-300">PRO · ₦2,000/mo</span>}
             </div>
             <p className="text-sm text-slate-400">{fieldOfStudy || 'Cybersecurity & Software Engineering Student'}</p>
             <p className="text-xs text-slate-500">{bio || 'Customize your identity and portfolio details below.'}</p>

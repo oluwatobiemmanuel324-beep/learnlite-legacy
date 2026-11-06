@@ -46,6 +46,8 @@ export const googleLogin = async (req, res) => {
           fullName: name,
           googleId,
           avatarUrl: picture,
+          // Keep the role-selection step explicit for first-time users.
+          role: 'STUDENT',
         },
       });
     } else if (!user.googleId) {
@@ -61,6 +63,11 @@ export const googleLogin = async (req, res) => {
 
     // Determine onboarding completion status
     const hasCompletedOnboarding = Boolean(user.fieldOfStudy);
+    // Older accounts may have received the schema default LEARNER before
+    // completing the explicit role-selection step.
+    const roleForOnboarding = !hasCompletedOnboarding && user.role === 'LEARNER'
+      ? 'STUDENT'
+      : user.role;
 
     return res.status(200).json({
       success: true,
@@ -71,6 +78,12 @@ export const googleLogin = async (req, res) => {
         email: user.email,
         fullName: user.fullName,
         avatarUrl: user.avatarUrl,
+        role: roleForOnboarding,
+        requestedRole: user.requestedRole,
+        builderStatus: user.builderStatus,
+        subscriptionExpiresAt: user.subscriptionExpiresAt,
+        languages: user.languages,
+        cvUrl: user.cvUrl,
         fieldOfStudy: user.fieldOfStudy,
         hasCompletedOnboarding,
       },

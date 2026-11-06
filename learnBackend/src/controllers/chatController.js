@@ -46,7 +46,7 @@ export const sendMessage = async (req, res) => {
     if (/@learnlite/i.test(trimmedContent)) {
       const cleanPrompt = trimmedContent.replace(/@learnlite/gi, '').trim() || trimmedContent;
       try {
-        const botReplyText = await AIMemoryEngine.generateBotResponse(groupId, req.user.id, cleanPrompt);
+        const botReplyText = await AIMemoryEngine.generateBotResponse(groupId, req.user.id, cleanPrompt, { includeQuiz: true });
         botMessage = await db.message.create({
           data: {
             groupId,

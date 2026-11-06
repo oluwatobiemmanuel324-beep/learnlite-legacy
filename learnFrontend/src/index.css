@@ -3,7 +3,7 @@
 :root {
   --text: #6b6375;
   --text-h: #08060d;
-  --bg: #020617;
+  --bg: #0B0F17;
   --border: #e5e4e7;
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
@@ -35,7 +35,7 @@ body {
   width: 100% !important;
   height: 100% !important;
   overflow: hidden;
-  background-color: #020617;
+  background-color: #0B0F17;
 }
 
 #root {
@@ -49,6 +49,22 @@ body {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  background: #0B0F17;
+}
+
+/* Pro keeps the same dark surface across feature pages, including legacy roadmap panels. */
+.pro-theme [class*="bg-indigo-500/"],
+.pro-theme [class*="bg-indigo-600/"],
+.pro-theme [class*="bg-violet-"],
+.pro-theme [class*="bg-fuchsia-"],
+.pro-theme [class*="bg-purple-"] {
+  background-color: #000 !important;
+}
+
+.pro-theme [class*="shadow-indigo-"],
+.pro-theme [class*="shadow-violet-"],
+.pro-theme [class*="shadow-fuchsia-"] {
+  box-shadow: none !important;
 }
 
 @media (max-width: 1024px) {

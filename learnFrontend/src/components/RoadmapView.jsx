@@ -15,7 +15,7 @@ import {
   FileText 
 } from 'lucide-react';
 
-export default function RoadmapView({ stage, courseName, onClose, onCompleteStage, initialTab = 'curriculum' }) {
+export default function RoadmapView({ stage, courseName, onClose, onCompleteStage, initialTab = 'curriculum', isPro = false }) {
   const [activeTab, setActiveTab] = useState(initialTab); // 'curriculum' or 'quiz'
   
   // Quiz Timer State (5 minutes = 300s)
@@ -235,6 +235,11 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
   };
 
   const currentCourseName = courseName || stage?.roadmap?.courseName || 'Course';
+  const diagramTopics = String(stage?.keyTopics || stage?.title || 'Core concepts')
+    .split(',')
+    .map((topic) => topic.trim())
+    .filter(Boolean)
+    .slice(0, 4);
 
   return (
     <div className="space-y-6">
@@ -273,7 +278,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
       {activeTab === 'curriculum' && (
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Stage Overview Description */}
-          <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-3">
+          <div className={`${isPro ? 'bg-black' : 'bg-slate-900/80'} p-5 rounded-2xl border border-slate-800 space-y-3`}>
             <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
               <Layers size={15} /> Stage Curriculum Overview
             </h4>
@@ -293,10 +298,27 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                 ))}
               </div>
             )}
+
+          <div className={`${isPro ? 'bg-black' : 'bg-slate-950/60'} rounded-2xl border border-slate-800 p-4 space-y-3`}>
+                <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
+                  <Layers size={15} /> Visual learning flow
+                </h4>
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {diagramTopics.map((topic, index) => (
+                    <React.Fragment key={topic}>
+                      <div className="min-w-[150px] rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 text-center text-xs font-semibold text-slate-200">
+                        <span className="mb-1 block text-[10px] text-indigo-300">Step {index + 1}</span>
+                        {topic}
+                      </div>
+                      {index < diagramTopics.length - 1 && <ChevronRight className="shrink-0 text-indigo-400" size={16} />}
+                    </React.Fragment>
+                  ))}
+                </div>
+          </div>
           </div>
 
           {/* Embedded Targeted Video Tutorial */}
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <div className={`${isPro ? 'bg-black' : 'bg-gray-900'} border border-gray-800 rounded-2xl p-4 space-y-3`}>
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-indigo-400 flex items-center gap-2">
                 🎬 {courseName || stage?.roadmap?.courseName || 'Course'} Tutorial: {stage.title}

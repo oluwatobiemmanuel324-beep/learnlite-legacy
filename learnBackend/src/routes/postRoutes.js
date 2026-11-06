@@ -172,6 +172,7 @@ router.post('/', async (req, res) => {
       data: {
         userId: effectiveUserId,
         communityId: targetCommunityId,
+        category: targetName.trim().toUpperCase(),
         content: content || '',
         title: title || null,
         takeaway: takeaway || null,
@@ -216,13 +217,25 @@ router.post('/', async (req, res) => {
 // GET /api/posts — Fetch all posts belonging to the user's active field community with virality ranking
 router.get('/', async (req, res) => {
   try {
-    const { communityId, community, field, userId } = req.query;
+    const { communityId, community, field, category, courseId, userId } = req.query;
 
     let whereClause = {};
+    let hasFeedScope = false;
 
     // 1. By direct communityId
-    if (communityId) {
+    if (courseId) {
+      const selectedCourse = await prisma.course.findUnique({ where: { id: String(courseId) } });
+      whereClause.category = {
+        equals: selectedCourse?.category || '__NO_MATCHING_COURSE__',
+        mode: 'insensitive'
+      };
+      hasFeedScope = true;
+    } else if (category) {
+      whereClause.category = { equals: String(category).trim(), mode: 'insensitive' };
+      hasFeedScope = true;
+    } else if (communityId) {
       whereClause.communityId = String(communityId);
+      hasFeedScope = true;
     } 
     // 2. By community name / slug / field
     else if (community || field) {
@@ -237,7 +250,12 @@ router.get('/', async (req, res) => {
       });
       if (matchedCommunity) {
         whereClause.communityId = matchedCommunity.id;
+      } else {
+        // Never fall back to an unscoped query when a requested course/community
+        // has not been created yet.
+        whereClause.category = { equals: searchField, mode: 'insensitive' };
       }
+      hasFeedScope = true;
     } 
     // 3. By user's joined communities
     else if (userId) {
@@ -247,7 +265,22 @@ router.get('/', async (req, res) => {
       });
       if (userWithCommunities?.communities?.length > 0) {
         whereClause.communityId = { in: userWithCommunities.communities.map((c) => c.id) };
+        hasFeedScope = true;
+      } else if (userWithCommunities?.fieldOfStudy) {
+        const fields = String(userWithCommunities.fieldOfStudy)
+          .split('/')
+          .map((value) => value.trim())
+          .filter(Boolean);
+        whereClause.category = { in: fields, mode: 'insensitive' };
+        hasFeedScope = true;
       }
+    }
+
+    if (!hasFeedScope) {
+      return res.status(400).json({
+        success: false,
+        error: 'A course or community scope is required to fetch the feed.'
+      });
     }
 
     // Fetch posts
@@ -312,7 +345,7 @@ router.get('/', async (req, res) => {
         viralityScore: currentScore,
         author: p.isAnonymous ? 'Anonymous Student' : (p.user?.fullName || 'Student'),
         authorAvatar: p.isAnonymous ? '' : (p.user?.avatarUrl || ''),
-        field: p.community?.name || 'General',
+        field: p.category || p.community?.name || 'General',
         likesCount: p.likes.length,
         commentsCount: p.comments.length
       };
@@ -370,4 +403,3 @@ router.post('/:postId/like', async (req, res) => {
 });
 
 export default router;
-

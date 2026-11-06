@@ -2,20 +2,32 @@ import cron from 'node-cron';
 import { PrismaClient } from '@prisma/client';
 import { getOrGenerateCourseRoadmap } from './roadmapService.js';
 import { generateMicroFeedPost, fetchEducationalNews } from './contentService.js';
+import { runEngagementScoringCron } from './coinService.js';
 
 const prisma = new PrismaClient();
 
 export const initFeedCron = () => {
-  // Runs every 12 hours
+  // ── Engagement Scoring & Royalty Disbursement (daily at midnight) ──────────
+  cron.schedule('0 0 * * *', async () => {
+    console.log('💰 [Cron] Running daily engagement scoring & royalty disbursement...');
+    try {
+      await runEngagementScoringCron();
+      console.log('✅ [Cron] Engagement scoring complete.');
+    } catch (err) {
+      console.error('❌ [Cron] Engagement scoring failed:', err);
+    }
+  });
+
+  // ── Course Feed Publisher (every 12 hours) ──────────────────────────────────
   cron.schedule('0 */12 * * *', async () => {
     console.log('🌐 [Cron] Running course-wide automated feed publisher...');
 
     try {
       // 1. Get all unique courses currently selected by registered users
-      const activeCourses = await prisma.user.findMany({
-        select: { studyField: true },
-        distinct: ['studyField'],
-        where: { studyField: { not: null } },
+      const activeCourses = await prisma.course.findMany({
+        where: { enrollments: { some: { isActive: true } } },
+        select: { category: true },
+        distinct: ['category'],
       });
 
       // 2. Ensure System AI Bot account exists
@@ -28,13 +40,15 @@ export const initFeedCron = () => {
           data: {
             email: 'system-feed@learnlite.app',
             fullName: 'LearnLite Radar',
+            role: 'SYSTEM',
           },
         });
       }
 
       // 3. Generate 1 shared post per active course
       for (const item of activeCourses) {
-        const course = item.studyField.toUpperCase().trim();
+        const course = item.category.toUpperCase().trim();
+        try {
 
         // Check recent posts for this course to determine the next stage number
         const latestPost = await prisma.post.findFirst({
@@ -71,11 +85,14 @@ export const initFeedCron = () => {
             sourceUrl: postPayload.sourceUrl || null, // Optional link for news posts
             category: course,
             isSystemAi: true,
-            authorId: systemUser.id,
+            userId: systemUser.id,
           },
         });
 
-        console.log(`📡 Published new timeline post for course: ${course}`);
+          console.log(`📡 Published new timeline post for course: ${course}`);
+        } catch (courseError) {
+          console.error(`❌ Failed to publish automated update for ${course}:`, courseError);
+        }
       }
     } catch (error) {
       console.error('❌ Error in course-wide feed cron:', error);
