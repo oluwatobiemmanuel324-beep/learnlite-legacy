@@ -2,9 +2,9 @@ export const MAX_ACTIVE_COURSES = 4;
 
 export const TIER_BADGES = {
   explorer: { label: 'Explorer', shape: '▲', className: 'text-slate-300 bg-slate-700/60 border-slate-600' },
-  scholar: { label: 'Scholar', shape: '◆', className: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30' },
+  scholar: { label: 'Scholar', shape: '◆', className: 'text-slate-300 bg-slate-500/10 border-slate-500/30' },
   master: { label: 'Master', shape: '⬢', className: 'text-amber-300 bg-amber-500/10 border-amber-500/30' },
-  legend: { label: 'Legend', shape: '⬟', className: 'text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-500/30' },
+  legend: { label: 'Legend', shape: '⬟', className: 'text-slate-300 bg-slate-500/10 border-slate-500/30' },
 };
 
 export function getActiveCourses(user) {

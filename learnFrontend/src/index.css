@@ -53,17 +53,17 @@ body {
 }
 
 /* Keep legacy accent utilities restrained on the production dark palette. */
-.pro-theme [class*="bg-indigo-"],
-.pro-theme [class*="bg-violet-"],
-.pro-theme [class*="bg-fuchsia-"],
-.pro-theme [class*="bg-purple-"] {
+.pro-theme [class*="bg-slate-"],
+.pro-theme [class*="bg-slate-"],
+.pro-theme [class*="bg-slate-"],
+.pro-theme [class*="bg-slate-"] {
   background-color: #0b0f17 !important;
 }
 
-.pro-theme [class*="shadow-indigo-"],
-.pro-theme [class*="shadow-violet-"],
-.pro-theme [class*="shadow-fuchsia-"],
-.pro-theme [class*="shadow-purple-"] {
+.pro-theme [class*="shadow-slate-"],
+.pro-theme [class*="shadow-slate-"],
+.pro-theme [class*="shadow-slate-"],
+.pro-theme [class*="shadow-slate-"] {
   box-shadow: none !important;
 }
 

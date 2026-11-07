@@ -89,7 +89,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
         {/* Header */}
         <div className="px-6 py-5 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
           <div>
-            <span className="text-xs px-3 py-1 bg-indigo-500/10 text-indigo-400 font-semibold rounded-full border border-indigo-500/20">
+            <span className="text-xs px-3 py-1 bg-slate-500/10 text-slate-400 font-semibold rounded-full border border-slate-500/20">
               {courseName} Milestone
             </span>
             <h2 className="text-xl font-extrabold text-white mt-1">{stage.title}</h2>
@@ -99,13 +99,13 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
 
         {/* Tabs */}
         <div className="flex border-b border-slate-800 bg-slate-900/50 px-6 gap-6">
-          <button onClick={() => setActiveTab('learn')} className={`py-3 text-xs font-bold border-b-2 transition ${activeTab === 'learn' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400'}`}>
+          <button onClick={() => setActiveTab('learn')} className={`py-3 text-xs font-bold border-b-2 transition ${activeTab === 'learn' ? 'border-slate-500 text-slate-400' : 'border-transparent text-slate-400'}`}>
             📖 Gemini AI Guide
           </button>
-          <button onClick={() => setActiveTab('video')} className={`py-3 text-xs font-bold border-b-2 transition ${activeTab === 'video' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400'}`}>
+          <button onClick={() => setActiveTab('video')} className={`py-3 text-xs font-bold border-b-2 transition ${activeTab === 'video' ? 'border-slate-500 text-slate-400' : 'border-transparent text-slate-400'}`}>
             🎥 YouTube Masterclass
           </button>
-          <button onClick={() => setActiveTab('quiz')} className={`py-3 text-xs font-bold border-b-2 transition ${activeTab === 'quiz' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400'}`}>
+          <button onClick={() => setActiveTab('quiz')} className={`py-3 text-xs font-bold border-b-2 transition ${activeTab === 'quiz' ? 'border-slate-500 text-slate-400' : 'border-transparent text-slate-400'}`}>
             ✍️ Assessment ({aiData.questions.length} Qs)
           </button>
         </div>
@@ -158,7 +158,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                               <label 
                                 key={optIdx} 
                                 className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
-                                  selectedAnswers[q.id] === optIdx ? 'bg-indigo-600/20 border-indigo-500 text-white font-medium' : 'bg-slate-900 border-slate-800 text-slate-300'
+                                  selectedAnswers[q.id] === optIdx ? 'bg-slate-600/20 border-slate-500 text-white font-medium' : 'bg-slate-900 border-slate-800 text-slate-300'
                                 }`}
                               >
                                 <input 
@@ -166,7 +166,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                                   name={`question-${q.id}`} 
                                   checked={selectedAnswers[q.id] === optIdx}
                                   onChange={() => handleOptionSelect(q.id, optIdx)}
-                                  className="accent-indigo-500"
+                                  className="accent-slate-500"
                                 />
                                 <span className="text-xs">{option}</span>
                               </label>
@@ -182,7 +182,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                             type="checkbox" 
                             checked={isPublic} 
                             onChange={(e) => setIsPublic(e.target.checked)}
-                            className="w-4 h-4 accent-indigo-600 rounded"
+                            className="w-4 h-4 accent-slate-600 rounded"
                           />
                           <span className="text-xs font-semibold text-slate-300">🌍 Make milestone progress public on my profile portfolio</span>
                         </label>
@@ -190,9 +190,9 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                         <button
                           onClick={handleQuizSubmit}
                           disabled={Object.keys(selectedAnswers).length < aiData.questions.length}
-                          className="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition cursor-pointer"
+                          className="w-full sm:w-auto px-6 py-3 bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-slate-600/30 transition cursor-pointer"
                         >
-                          Submit Assessment 🚀
+                          Submit Assessment
                         </button>
                       </div>
                     </div>
@@ -228,7 +228,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                         <button onClick={() => { setSubmitted(false); setSelectedAnswers({}); }} className="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-xs transition">
                           Retake Quiz 🔄
                         </button>
-                        <button onClick={onClose} className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs transition shadow-lg shadow-indigo-600/30">
+                        <button onClick={onClose} className="px-6 py-2.5 bg-slate-600 hover:bg-slate-500 text-white rounded-xl font-bold text-xs transition shadow-lg shadow-slate-600/30">
                           Return to Roadmap ✨
                         </button>
                       </div>

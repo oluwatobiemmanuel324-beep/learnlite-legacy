@@ -51,16 +51,16 @@ export default function AnonymousConfessionModal({ isOpen, onClose, onSubmit }) 
 
   return (
     <div className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="relative w-full max-w-lg rounded-3xl border border-indigo-500/30 bg-slate-900 p-6 shadow-2xl text-white">
+      <div className="relative w-full max-w-lg rounded-3xl border border-slate-500/30 bg-slate-900 p-6 shadow-2xl text-white">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-500/20 text-slate-300">
               <UserX size={20} />
             </span>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Safe-Space Confessional</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300">Safe-Space Confessional</p>
               <h3 className="text-base font-bold">Anonymous Posting</h3>
             </div>
           </div>
@@ -76,8 +76,8 @@ export default function AnonymousConfessionModal({ isOpen, onClose, onSubmit }) 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4 max-h-[75vh] overflow-y-auto pr-1">
           
-          <div className="rounded-xl border border-indigo-500/20 bg-indigo-950/30 p-3 text-[11px] text-indigo-200/90 leading-relaxed flex gap-2.5">
-            <ShieldAlert size={16} className="shrink-0 text-indigo-400 mt-0.5" />
+          <div className="rounded-xl border border-slate-500/20 bg-slate-950/30 p-3 text-[11px] text-slate-200/90 leading-relaxed flex gap-2.5">
+            <ShieldAlert size={16} className="shrink-0 text-slate-400 mt-0.5" />
             <span>
               <strong>Zero Judgment Zone:</strong> Your real name is completely masked from other users. Only backend safety records retain identifiers for strict platform compliance.
             </span>
@@ -90,7 +90,7 @@ export default function AnonymousConfessionModal({ isOpen, onClose, onSubmit }) 
               value={title} 
               onChange={(e) => setTitle(e.target.value)} 
               placeholder="e.g. That time I misunderstood a basic deployment instruction..." 
-              className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-indigo-400"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-slate-400"
             />
           </label>
 
@@ -99,7 +99,7 @@ export default function AnonymousConfessionModal({ isOpen, onClose, onSubmit }) 
             <select 
               value={category} 
               onChange={(e) => setCategory(e.target.value)} 
-              className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs font-semibold text-white outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs font-semibold text-white outline-none focus:border-slate-400"
             >
               {categories.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
             </select>
@@ -112,7 +112,7 @@ export default function AnonymousConfessionModal({ isOpen, onClose, onSubmit }) 
               onChange={(e) => setConfessionStory(e.target.value)} 
               rows={4} 
               placeholder="Describe what happened, how it felt at first, and what you learned..." 
-              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-indigo-400"
+              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-slate-400"
             />
           </label>
 
@@ -123,7 +123,7 @@ export default function AnonymousConfessionModal({ isOpen, onClose, onSubmit }) 
               onChange={(e) => setTakeaway(e.target.value)} 
               rows={2} 
               placeholder="What advice would you give to others facing this?" 
-              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-indigo-400"
+              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-slate-400"
             />
           </label>
 
@@ -131,7 +131,7 @@ export default function AnonymousConfessionModal({ isOpen, onClose, onSubmit }) 
 
           <button 
             type="submit" 
-            className="w-full rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-500 transition-colors shadow-lg shadow-indigo-600/30"
+            className="w-full rounded-2xl bg-slate-600 px-4 py-3 text-sm font-bold text-white hover:bg-slate-500 transition-colors shadow-lg shadow-slate-600/30"
           >
             Post Anonymously
           </button>

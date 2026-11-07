@@ -70,7 +70,7 @@ export default function StudyGroupChat({ userId, userName }) {
     try {
       // Check if user is asking the LearnLite AI (@ai or direct prompt)
       const isAIPrompt = currentInput.startsWith('@ai') || currentInput.includes('LearnLite AI');
-      
+
       const res = await fetch(`/api/study-groups/${activeGroup.id}/message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -144,7 +144,7 @@ export default function StudyGroupChat({ userId, userName }) {
           <h3 className="font-bold text-base">{activeGroup.name}</h3>
           <div className="text-xs text-emerald-400 flex items-center gap-2">
             <span>ID: {activeGroup.uniqueId}</span>
-            <button 
+            <button
               onClick={() => navigator.clipboard.writeText(activeGroup.uniqueId)}
               className="underline text-slate-400 hover:text-white"
             >
@@ -166,19 +166,19 @@ export default function StudyGroupChat({ userId, userName }) {
           const isAI = msg.sender === 'LearnLite AI';
           const isSystem = msg.sender === 'System';
           return (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className={`flex flex-col ${isSystem ? 'items-center text-center' : msg.sender === userName ? 'items-end' : 'items-start'}`}
             >
               <span className="text-[10px] text-slate-400 mb-0.5">{msg.sender}</span>
-              <div 
+              <div
                 className={`max-w-[80%] p-3 rounded-2xl text-sm ${
-                  isSystem 
-                    ? 'bg-slate-800 text-slate-300 text-xs w-full' 
-                    : isAI 
-                    ? 'bg-indigo-950/80 border border-indigo-800/50 text-indigo-200' 
-                    : msg.sender === userName 
-                    ? 'bg-emerald-600 text-white rounded-br-none' 
+                  isSystem
+                    ? 'bg-slate-800 text-slate-300 text-xs w-full'
+                    : isAI
+                    ? 'bg-slate-950/80 border border-slate-800/50 text-slate-200'
+                    : msg.sender === userName
+                    ? 'bg-emerald-600 text-white rounded-br-none'
                     : 'bg-slate-800 text-slate-200 rounded-bl-none'
                 }`}
               >

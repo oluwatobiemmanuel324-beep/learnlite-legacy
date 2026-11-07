@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import dotenv from 'dotenv';
 
 // Import route modules
 import authRoutes from './routes/authRoutes.js';
@@ -20,9 +21,24 @@ import { instructorRouter, mentorRouter } from './routes/instructorGroupRoutes.j
 import eliteBuilderRoutes from './routes/eliteBuilderRoutes.js';
 
 const app = express();
+dotenv.config();
+
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  process.env.STAGING_FRONTEND_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+].filter(Boolean);
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('CORS origin is not allowed.'));
+  },
+  credentials: true,
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

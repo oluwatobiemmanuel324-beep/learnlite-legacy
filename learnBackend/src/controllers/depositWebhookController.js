@@ -1,5 +1,6 @@
 import db from '../config/db.js';
 import { verifyOpaySignature } from '../utils/opayAuth.js';
+import { logOpayWebhook } from '../services/opayService.js';
 
 export const handleOpayDepositWebhook = async (req, res) => {
   try {
@@ -11,6 +12,7 @@ export const handleOpayDepositWebhook = async (req, res) => {
     }
 
     const { outOrderNo, amount, status } = payload;
+    logOpayWebhook(outOrderNo, payload);
     if (!outOrderNo || !amount) {
       return res.status(400).json({ code: '00001', message: 'Missing payment reference or amount' });
     }

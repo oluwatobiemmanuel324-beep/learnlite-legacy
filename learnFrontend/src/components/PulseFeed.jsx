@@ -188,17 +188,17 @@ export default function PulseFeed({
           />
           <div className="mt-2 flex items-center justify-between border-t border-slate-800/50 pt-2">
             <div className="flex items-center gap-1 text-slate-500">
-              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-indigo-300" title="Attach media" aria-label="Attach media">
+              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-slate-300" title="Attach media" aria-label="Attach media">
                 <Paperclip size={15} />
               </button>
-              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-indigo-300" title="Add video" aria-label="Add video">
+              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-slate-300" title="Add video" aria-label="Add video">
                 <Video size={15} />
               </button>
             </div>
             <button
               type="submit"
               disabled={loading || !topic.trim()}
-              className="min-h-8 rounded-full bg-indigo-600 px-4 py-1.5 text-[10px] font-black uppercase tracking-wide text-white transition hover:bg-indigo-500 disabled:opacity-50"
+              className="min-h-8 rounded-full bg-slate-600 px-4 py-1.5 text-[10px] font-black uppercase tracking-wide text-white transition hover:bg-slate-500 disabled:opacity-50"
             >
               {loading ? 'Posting' : 'Post'}
             </button>
@@ -206,19 +206,15 @@ export default function PulseFeed({
         </div>
       </form>
 
-      <AdContainer
-        user={user}
-        adSlot={import.meta.env.VITE_ADSENSE_FEED_SLOT}
-      />
-
       {/* Feed Stream */}
       <div>
-        {combinedPosts.map((post) => {
+        {combinedPosts.map((post, index) => {
           const isLiked = likedPosts[post.id];
           const isSaved = savedPosts[post.id];
 
           return (
-            <article key={post.id} className="overflow-hidden border-b border-slate-800/60 bg-transparent">
+            <div key={post.id}>
+            <article className="overflow-hidden border-b border-slate-800/60 bg-transparent">
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-3.5 sm:px-5">
                 <div className="flex items-center gap-3">
@@ -236,12 +232,12 @@ export default function PulseFeed({
                         </span>
                       )}
                       {post.media?.type === 'video' && (
-                        <span className="text-[9px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/20 font-bold">
+                        <span className="text-[9px] bg-slate-500/10 text-slate-400 px-1.5 py-0.5 rounded border border-slate-500/20 font-bold">
                           Practical Video
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] font-semibold text-indigo-400 uppercase tracking-wider">{post.topic}</span>
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{post.topic}</span>
                   </div>
                 </div>
                 <button className="text-slate-400 hover:text-white text-sm font-bold">•••</button>
@@ -257,8 +253,8 @@ export default function PulseFeed({
                 )}
 
                 {post.takeaway && (
-                  <div className="border-l-2 border-indigo-500 bg-slate-950/50 p-3 space-y-1">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">Key Takeaway</span>
+                  <div className="border-l-2 border-slate-500 bg-slate-950/50 p-3 space-y-1">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Key Takeaway</span>
                     <p className="text-xs text-slate-300 leading-normal">{post.takeaway}</p>
                   </div>
                 )}
@@ -268,7 +264,7 @@ export default function PulseFeed({
                   <div className="mt-4 pt-3.5 border-t border-slate-800 space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="text-xs font-bold text-amber-400 flex items-center gap-1">Interactive Knowledge Check</span>
-                      <span className="text-[10px] text-indigo-400 font-semibold">+10 XP</span>
+                      <span className="text-[10px] text-slate-400 font-semibold">+10 XP</span>
                     </div>
                     <p className="text-xs font-medium text-slate-200">{post.quiz.question}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
@@ -279,7 +275,7 @@ export default function PulseFeed({
                           onClick={() =>
                             alert(opt === post.quiz.answer ? '🎯 Correct! +10 XP added to your student profile!' : `❌ Incorrect. The correct answer is: ${post.quiz.answer}`)
                           }
-                          className="text-xs bg-slate-950 hover:bg-indigo-600/30 text-slate-300 border border-slate-800 p-2.5 rounded-xl text-center font-medium transition-all hover:border-indigo-500/50"
+                          className="text-xs bg-slate-950 hover:bg-slate-600/30 text-slate-300 border border-slate-800 p-2.5 rounded-xl text-center font-medium transition-all hover:border-slate-500/50"
                         >
                           {opt}
                         </button>
@@ -328,12 +324,12 @@ export default function PulseFeed({
                     <span className="text-xs font-semibold text-slate-300">{post.likes + (isLiked ? 1 : 0)}</span>
                   </button>
 
-                  <button className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-indigo-400 transition-colors">
+                  <button className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-slate-400 transition-colors">
                     <MessageCircle size={16} />
                     <span className="text-xs font-semibold text-slate-300">{post.comments}</span>
                   </button>
 
-                  <button onClick={() => alert('Shared to Community Peer Hub!')} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-indigo-400 transition-colors">
+                  <button onClick={() => alert('Shared to Community Peer Hub!')} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-slate-400 transition-colors">
                     <Send size={16} />
                   </button>
                 </div>
@@ -343,6 +339,8 @@ export default function PulseFeed({
                 </button>
               </div>
             </article>
+            {(index + 1) % 8 === 0 && <AdContainer type="inFeed" user={user} />}
+            </div>
           );
         })}
       </div>

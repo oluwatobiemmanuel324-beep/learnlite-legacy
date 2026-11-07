@@ -68,7 +68,7 @@ export default function Explore({ userCourses }) {
             placeholder={`Search stages in ${activeCourse}...`}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition text-white"
+            className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-slate-500 transition text-white"
           />
         </div>
       </div>
@@ -84,11 +84,11 @@ export default function Explore({ userCourses }) {
             }}
             className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
               activeCourse === course
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                ? 'bg-slate-600 text-white shadow-lg shadow-slate-600/30'
                 : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
             }`}
           >
-            📚 {course}
+            {course}
           </button>
         ))}
       </div>
@@ -102,17 +102,17 @@ export default function Explore({ userCourses }) {
             filteredStages.map((stage, index) => (
               <div 
                 key={stage.id || index}
-                className="bg-slate-900/80 border border-slate-800/80 p-6 rounded-2xl shadow-xl flex flex-col justify-between hover:border-indigo-500/50 transition-all group"
+                className="bg-slate-900/80 border border-slate-800/80 p-6 rounded-2xl shadow-xl flex flex-col justify-between hover:border-slate-500/50 transition-all group"
               >
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs px-3 py-1 bg-indigo-500/10 text-indigo-400 font-semibold rounded-full border border-indigo-500/20">
+                    <span className="text-xs px-3 py-1 bg-slate-500/10 text-slate-400 font-semibold rounded-full border border-slate-500/20">
                       Stage {stage.stageOrder || index + 1}
                     </span>
                     <span className="text-xs text-slate-500 font-bold">🎯 Active Track</span>
                   </div>
                   
-                  <h3 className="text-lg md:text-xl font-bold group-hover:text-indigo-400 transition">{stage.title}</h3>
+                  <h3 className="text-lg md:text-xl font-bold group-hover:text-slate-400 transition">{stage.title}</h3>
                   
                   {/* Clean short summary/keyTopics preview instead of massive text dumps */}
                   <p className="text-slate-400 text-xs md:text-sm leading-relaxed line-clamp-3">
@@ -127,9 +127,9 @@ export default function Explore({ userCourses }) {
                   
                   <button 
                     onClick={() => setSelectedStage(stage)}
-                    className="px-4 py-2 bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white rounded-xl text-xs font-bold transition-all border border-indigo-500/30 cursor-pointer"
+                    className="px-4 py-2 bg-slate-600/25 hover:bg-slate-600 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-all border border-slate-500/30 cursor-pointer"
                   >
-                    Start Stage 🚀
+                    Start Stage
                   </button>
                 </div>
               </div>

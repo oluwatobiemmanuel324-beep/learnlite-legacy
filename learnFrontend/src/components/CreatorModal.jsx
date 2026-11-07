@@ -193,7 +193,7 @@ export default function CreatorModal({ isOpen, onClose, onSubmit, authorName = '
       <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[radial-gradient(circle_at_top,#1e293b_0%,#020617_46%,#020617_100%)]">
         <header className="flex shrink-0 items-center justify-between px-4 py-4 sm:px-6">
           <button type="button" onClick={resetAndClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900/70 text-slate-300 hover:bg-slate-800 hover:text-white" title="Close creator studio"><X size={20} /></button>
-          <div className="text-center"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-purple-300">LearnLite</p><h2 id="creator-studio-title" className="text-sm font-bold">Creator Studio</h2></div>
+          <div className="text-center"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-300">LearnLite</p><h2 id="creator-studio-title" className="text-sm font-bold">Creator Studio</h2></div>
           <div className="w-10" />
         </header>
 
@@ -266,7 +266,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
     <form onSubmit={onSubmit} className="mx-auto min-h-0 w-full max-w-xl flex-1 overflow-y-auto px-4 pb-28 sm:px-8">
       <div className="rounded-3xl border border-slate-800 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-md sm:p-6">
         <button type="button" onClick={onBack} className="mb-5 text-xs font-semibold text-slate-400 hover:text-white">← Back to templates</button>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-purple-300">Educational template editor</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300">Educational template editor</p>
         <h3 className="mt-1 text-xl font-bold text-white capitalize">{templateType ? `${templateType.replace('-', ' ')} Editor` : 'Build a structured drop'}</h3>
         
         <div className="mt-5 space-y-4">
@@ -290,7 +290,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
                 <button 
                   type="button" 
                   onClick={() => diagramInputRef.current?.click()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/70 p-4 text-xs text-slate-300 hover:border-purple-400"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/70 p-4 text-xs text-slate-300 hover:border-slate-400"
                 >
                   <Upload size={18} />
                   <span>{templateData.diagramFile ? templateData.diagramFile.name : 'Upload Topology Screenshot / Diagram'}</span>
@@ -327,7 +327,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
               {templateData.cbtQuestions.map((q, qIndex) => (
                 <div key={qIndex} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-950/60 p-4 relative">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-purple-300">Question {qIndex + 1}</span>
+                    <span className="text-xs font-bold text-slate-300">Question {qIndex + 1}</span>
                     {templateData.cbtQuestions.length > 1 && (
                       <button 
                         type="button" 
@@ -383,7 +383,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
                               updateCbtQuestion(qIndex, 'options', newOpts);
                             }}
                             placeholder={`Option ${String.fromCharCode(65 + optIdx)} text`}
-                            className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-purple-400"
+                            className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-slate-400"
                           />
                         </div>
                       ))}
@@ -407,7 +407,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
                               name={`tf-${qIndex}`} 
                               checked={q.correctAnswer === tf}
                               onChange={() => updateCbtQuestion(qIndex, 'correctAnswer', tf)}
-                              className="text-purple-600"
+                              className="text-slate-600"
                             />
                             {tf}
                           </label>
@@ -443,7 +443,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
                               updateCbtQuestion(qIndex, 'matchingPairs', newPairs);
                             }}
                             placeholder={`Premise ${pIdx + 1}`}
-                            className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white outline-none focus:border-purple-400"
+                            className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white outline-none focus:border-slate-400"
                           />
 
                           {/* Middle Column: Empty Drop Slot Indicator */}
@@ -461,7 +461,7 @@ function EditorView({ form, setForm, templateType, templateData, setTemplateData
                               updateCbtQuestion(qIndex, 'matchingPairs', newPairs);
                             }}
                             placeholder={`Match ${pIdx + 1}`}
-                            className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white outline-none focus:border-purple-400"
+                            className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white outline-none focus:border-slate-400"
                           />
                         </div>
                       ))}
@@ -536,7 +536,7 @@ function CreateView({ fileInputRef, onSelect }) {
         {templates.map((template) => { 
           const Icon = template.icon; 
           return (
-            <button key={template.id} type="button" onClick={() => onSelect({ templateType: template.id, label: template.label, category: template.category, description: template.description })} className="flex min-h-36 flex-col justify-between rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-purple-400/60">
+            <button key={template.id} type="button" onClick={() => onSelect({ templateType: template.id, label: template.label, category: template.category, description: template.description })} className="flex min-h-36 flex-col justify-between rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-slate-400/60">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-slate-200"><Icon size={22} /></span>
               <span>
                 <span className="block text-sm font-bold text-white">{template.label}</span>
@@ -566,9 +566,9 @@ function Field({ label, value, onChange, placeholder, multiline = false }) {
     <label className="block">
       <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
       {multiline ? (
-        <textarea value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} rows={4} className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/20" />
+        <textarea value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} rows={4} className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-slate-400 focus:ring-2 focus:ring-slate-500/20" />
       ) : (
-        <input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/20" />
+        <input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-slate-400 focus:ring-2 focus:ring-slate-500/20" />
       )}
     </label>
   ); 
@@ -579,7 +579,7 @@ function SelectField({ label, value, options, onChange }) {
     <label className="block">
       <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
       <span className="relative block">
-        <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 pr-10 text-xs font-semibold text-white outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-500/20">
+        <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-950/70 px-3.5 py-3 pr-10 text-xs font-semibold text-white outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-500/20">
           {options.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
         <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />

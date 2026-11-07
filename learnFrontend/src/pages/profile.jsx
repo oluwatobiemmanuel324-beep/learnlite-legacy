@@ -94,7 +94,7 @@ export default function Profile() {
         
         {/* Header Banner */}
         <div className={`${isPro ? 'bg-[#101722] border-slate-700/80' : 'bg-slate-900 border-slate-800'} border rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 shadow-2xl relative overflow-hidden`}>
-          <div className="w-24 h-24 rounded-full bg-indigo-600 flex items-center justify-center text-3xl font-extrabold text-white overflow-hidden border-4 border-indigo-500/30 shadow-xl">
+          <div className="w-24 h-24 rounded-full bg-slate-600 flex items-center justify-center text-3xl font-extrabold text-white overflow-hidden border-4 border-slate-500/30 shadow-xl">
             {avatarUrl ? (
               <img src={avatarUrl} alt={fullName} className="w-full h-full object-cover" />
             ) : (
@@ -104,7 +104,7 @@ export default function Profile() {
           <div className="text-center md:text-left flex-1 space-y-2">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
               <h1 className="text-2xl font-black text-white">{fullName}</h1>
-              <span className="text-xs px-3 py-1 bg-indigo-500/10 text-indigo-400 font-bold rounded-full border border-indigo-500/20">
+              <span className="text-xs px-3 py-1 bg-slate-500/10 text-slate-400 font-bold rounded-full border border-slate-500/20">
                 {user?.role || 'STUDENT'}
               </span>
               <span className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-bold ${tierBadge.className}`}>
@@ -119,7 +119,7 @@ export default function Profile() {
         </div>
 
         {message && (
-          <div className="p-4 bg-indigo-600/10 border border-indigo-500/30 text-indigo-400 rounded-2xl text-xs font-bold text-center">
+          <div className="p-4 bg-slate-600/10 border border-slate-500/30 text-slate-400 rounded-2xl text-xs font-bold text-center">
             {message}
           </div>
         )}
@@ -138,7 +138,7 @@ export default function Profile() {
                   type="text" 
                   value={fullName} 
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-slate-500"
                   required
                 />
               </div>
@@ -149,7 +149,7 @@ export default function Profile() {
                   type="text" 
                   value={fieldOfStudy} 
                   onChange={(e) => setFieldOfStudy(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-slate-500"
                 />
               </div>
 
@@ -160,7 +160,7 @@ export default function Profile() {
                   value={avatarUrl} 
                   onChange={(e) => setAvatarUrl(e.target.value)}
                   placeholder="https://example.com/avatar.jpg"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-slate-500"
                 />
               </div>
 
@@ -170,7 +170,7 @@ export default function Profile() {
                   value={bio} 
                   onChange={(e) => setBio(e.target.value)}
                   rows="3"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-slate-500"
                   placeholder="Write a brief professional summary..."
                 />
               </div>
@@ -181,7 +181,7 @@ export default function Profile() {
                   type="url" 
                   value={githubUrl} 
                   onChange={(e) => setGithubUrl(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-slate-500"
                 />
               </div>
 
@@ -191,7 +191,7 @@ export default function Profile() {
                   type="url" 
                   value={linkedinUrl} 
                   onChange={(e) => setLinkedinUrl(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:outline-none focus:border-slate-500"
                 />
               </div>
 
@@ -200,7 +200,7 @@ export default function Profile() {
                   type="checkbox" 
                   checked={isPublicProfile} 
                   onChange={(e) => setIsPublicProfile(e.target.checked)}
-                  className="w-4 h-4 accent-indigo-600 rounded"
+                  className="w-4 h-4 accent-slate-600 rounded"
                 />
                 <span className="text-slate-300 font-medium">Make entire profile public for peers</span>
               </div>
@@ -208,7 +208,7 @@ export default function Profile() {
               <button 
                 type="submit" 
                 disabled={saving}
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition cursor-pointer"
+                className="w-full py-3 bg-slate-600 hover:bg-slate-500 text-white font-bold rounded-xl shadow-lg shadow-slate-600/30 transition cursor-pointer"
               >
                 {saving ? 'Saving...' : 'Save Profile Changes 💾'}
               </button>
@@ -237,7 +237,7 @@ export default function Profile() {
                   <div key={act.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex justify-between items-center gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs px-2.5 py-0.5 bg-indigo-500/10 text-indigo-400 rounded-md font-bold">{act.course}</span>
+                        <span className="text-xs px-2.5 py-0.5 bg-slate-500/10 text-slate-400 rounded-md font-bold">{act.course}</span>
                         <span className="text-xs text-slate-500">{new Date(act.createdAt).toLocaleDateString()}</span>
                       </div>
                       <h4 className="text-sm font-bold text-white">{act.title}</h4>

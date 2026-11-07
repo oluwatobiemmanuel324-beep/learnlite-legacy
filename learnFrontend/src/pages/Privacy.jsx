@@ -13,7 +13,8 @@ export default function Privacy() {
           <p>
             LearnLite may use Google AdSense to display advertisements to free-tier users. Google and its
             partners may use cookies or similar technologies to personalize, measure, and limit advertising.
-            Pro users do not receive advertisements, and LearnLite does not load AdSense scripts for Pro users.
+            Pro users and Elite Builders do not receive advertisements, and LearnLite does not load AdSense
+            scripts for either ad-free account type.
           </p>
           <p>
             Advertising is shown in clearly labeled, separated containers. Users must not be encouraged to

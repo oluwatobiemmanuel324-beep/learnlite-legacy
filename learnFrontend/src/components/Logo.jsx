@@ -1,4 +1,5 @@
 import React from 'react';
+import { BookOpen } from 'lucide-react';
 
 export const Logo = ({ className = "w-12 h-12", showText = true }) => {
   return (
@@ -16,12 +17,12 @@ export const Logo = ({ className = "w-12 h-12", showText = true }) => {
           }
         }}
       />
-      <div className={`hidden ${className} bg-indigo-600 rounded-xl items-center justify-center font-bold text-white text-xl shadow-lg border border-indigo-400/30`}>
-        📚
+      <div className={`hidden ${className} bg-slate-600 rounded-xl items-center justify-center font-bold text-white text-xl shadow-lg border border-slate-400/30`}>
+        <BookOpen size={22} aria-hidden="true" />
       </div>
       {showText && (
         <span className="text-xl font-extrabold tracking-tight text-white">
-          Learn<span className="text-indigo-400">Lite</span>
+          Learn<span className="text-slate-400">Lite</span>
         </span>
       )}
     </div>
@@ -29,4 +30,3 @@ export const Logo = ({ className = "w-12 h-12", showText = true }) => {
 };
 
 export default Logo;
-

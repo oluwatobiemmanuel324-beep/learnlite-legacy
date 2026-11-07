@@ -119,7 +119,7 @@ router.get('/users/search', async (req, res) => {
     });
     res.json(users.map((user) => (
       user.role === 'ELITE_BUILDER' && (!user.subscriptionExpiresAt || user.subscriptionExpiresAt <= new Date())
-        ? { ...user, builderStatus: 'EXPIRED' }
+        ? { ...user, builderStatus: 'UNAVAILABLE' }
         : user
     )));
   } catch (error) {

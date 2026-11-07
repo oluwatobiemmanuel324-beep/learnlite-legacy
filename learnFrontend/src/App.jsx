@@ -16,6 +16,7 @@ import InstructorRoadmapBrowse from './components/InstructorRoadmapBrowse';
 import InstructorGroupChat from './components/InstructorGroupChat';
 import CoinPanel from './components/wallet/CoinPanel';
 import CookieBanner from './components/common/CookieBanner';
+import AdContainer from './components/ads/AdContainer';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import EliteBuilderGigs from './components/EliteBuilderGigs';
@@ -377,7 +378,7 @@ export default function App() {
     setConversations([{
       userId: 'learnlite-ai',
       name: 'LearnLite AI',
-      avatar: '🤖',
+      avatar: 'L',
       field: 'AI Tutor',
       messages: [{ sender: 'LearnLite AI', text: 'Hi! I\'m your LearnLite AI tutor. Ask me anything about your courses, roadmaps, or tech concepts!', time: 'Now' }]
     }]);
@@ -892,7 +893,7 @@ export default function App() {
                   key={item.label}
                   onClick={() => setActiveTab(item.label)}
                   className={`w-full flex items-center gap-3.5 border-b border-slate-800/60 px-3 py-3 font-bold text-sm transition-all ${
-                  isActive ? 'border-l-2 border-indigo-400 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-900/50'
+                  isActive ? 'border-l-2 border-slate-400 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-900/50'
                   }`}
                 >
                   <Icon size={19} strokeWidth={isActive ? 2.4 : 1.8} />
@@ -933,7 +934,7 @@ export default function App() {
                     <select
                       value={selectedCourse}
                       onChange={(event) => setActiveCourse(event.target.value)}
-                      className="max-w-[145px] rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1.5 text-[11px] font-bold text-white outline-none transition focus:border-indigo-500"
+                      className="max-w-[145px] rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1.5 text-[11px] font-bold text-white outline-none transition focus:border-slate-500"
                     >
                       {activeCourses.slice(0, MAX_ACTIVE_COURSES).map((course) => (
                         <option key={course} value={course}>{course}</option>
@@ -943,7 +944,7 @@ export default function App() {
                   </label>
                 </div>
                 <div className="mt-2 flex gap-5 text-xs font-semibold text-slate-500">
-                  <button type="button" className="border-b-2 border-indigo-400 pb-1 text-white">For You</button>
+                  <button type="button" className="border-b-2 border-slate-400 pb-1 text-white">For You</button>
                   <button type="button" className="pb-1 hover:text-white">Following</button>
                 </div>
               </div>
@@ -1009,26 +1010,9 @@ export default function App() {
                   Back to Feed
                 </button>
               </div>
-              <div className="space-y-3">
-                {[
-                  { title: 'Welcome to LearnLite', desc: 'Your personalized learning dashboard and AI roadmap are ready.', time: 'Just now', icon: '🚀' },
-                  { title: 'Wallet Credited', desc: 'Your upkeep loan deposit of ₦15,000 has been verified.', time: '1d ago', icon: '💳' },
-                  { title: 'Profile View', desc: '3 students viewed your cybersecurity portfolio today.', time: '2d ago', icon: '👁️' },
-                ].map((notif, idx) => (
-                  <div key={idx} className="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl flex items-start gap-3.5 shadow-sm">
-                    <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-base shrink-0 border border-slate-700">
-                      {notif.icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-white">{notif.title}</h4>
-                        <span className="text-[10px] text-slate-500">{notif.time}</span>
-                      </div>
-                      <p className="text-xs text-slate-300 mt-1">{notif.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <p className="border-b border-slate-800/70 py-4 text-xs text-slate-500">
+                No new notifications.
+              </p>
             </div>
           )}
 
@@ -1332,7 +1316,7 @@ export default function App() {
           {activeTab === 'My Profile' && (
             <div className="space-y-6 animate-in fade-in duration-200 py-2 relative">
               <div className="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-0 right-0 w-64 h-64 bg-slate-500/5 rounded-full blur-3xl pointer-events-none" />
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center gap-2">
                     <span className="inline-block w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse" />
@@ -1380,7 +1364,7 @@ export default function App() {
                       <p className="text-xs sm:text-sm text-slate-400 font-medium">Building modern applications and securing digital ecosystems</p>
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {userFieldsList.map((field, idx) => (
-                          <span key={idx} className="text-[11px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">
+                          <span key={idx} className="text-[11px] font-bold bg-slate-500/20 text-slate-400 border border-slate-500/30 px-2.5 py-0.5 rounded-full">
                             {field}
                           </span>
                         ))}
@@ -1428,7 +1412,7 @@ export default function App() {
                     value={newPostContent}
                     onChange={(e) => setNewPostContent(e.target.value)}
                     placeholder={isAnonymousPost ? 'Share your thoughts anonymously...' : `What's on your mind regarding ${userFieldsList.join(', ')}?`}
-                    className="w-full bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none h-20"
+                    className="w-full bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-slate-500 resize-none h-20"
                   />
                   {newPostMedia && (
                     <div className="relative rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 max-h-48 flex items-center justify-center p-2">
@@ -1466,7 +1450,7 @@ export default function App() {
                     <button
                       type="submit"
                       disabled={!newPostContent.trim() && !newPostMedia}
-                      className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-600/20"
+                      className="bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-white px-5 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-slate-600/20"
                     >
                       {isAnonymousPost ? 'Publish Anonymously' : 'Publish Post'}
                     </button>
@@ -1485,7 +1469,7 @@ export default function App() {
                     <div className="flex flex-wrap gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
                       <button
                         onClick={() => setProfileFeedFilter('all')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${profileFeedFilter === 'all' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${profileFeedFilter === 'all' ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-white'}`}
                       >
                         All Fields
                       </button>
@@ -1493,7 +1477,7 @@ export default function App() {
                         <button
                           key={idx}
                           onClick={() => setProfileFeedFilter(field)}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all truncate max-w-[120px] ${profileFeedFilter === field ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all truncate max-w-[120px] ${profileFeedFilter === field ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-white'}`}
                         >
                           {field}
                         </button>
@@ -1521,14 +1505,14 @@ export default function App() {
                                 {post.author !== studentName && !post.isAnonymous && (
                                   <button
                                     onClick={() => openChatWith(post.author)}
-                                    className="text-[10px] text-indigo-400 hover:underline bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20"
+                                    className="text-[10px] text-slate-400 hover:underline bg-slate-500/10 px-2 py-0.5 rounded border border-slate-500/20"
                                   >
                                     Message
                                   </button>
                                 )}
                               </h4>
                               <span className="text-[10px] text-slate-400">
-                                {post.timestamp} <span className="text-indigo-400 font-semibold">({post.field})</span>
+                                {post.timestamp} <span className="text-slate-400 font-semibold">({post.field})</span>
                               </span>
                             </div>
                           </div>
@@ -1552,9 +1536,9 @@ export default function App() {
                           </button>
                           <button
                             onClick={() => handleToggleCommentBox(post.id)}
-                            className="flex items-center gap-1.5 hover:text-indigo-400 transition-colors"
+                            className="flex items-center gap-1.5 hover:text-slate-400 transition-colors"
                           >
-                            <span>💬</span> <span>{post.comments.length} Comments</span>
+                            <MessageCircle size={14} aria-hidden="true" /> <span>{post.comments.length} Comments</span>
                           </button>
                         </div>
                         {post.showCommentInput && (
@@ -1568,11 +1552,11 @@ export default function App() {
                                   setFeedPosts(feedPosts.map(p => p.id === post.id ? { ...p, commentText: val } : p));
                                 }}
                                 placeholder="Write a comment..."
-                                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-slate-500"
                               />
                               <button
                                 type="submit"
-                                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-xl text-xs transition-all"
+                                className="bg-slate-600 hover:bg-slate-500 text-white font-bold px-3 py-2 rounded-xl text-xs transition-all"
                               >
                                 Post
                               </button>
@@ -1622,8 +1606,8 @@ export default function App() {
               </div>
             )}
             <div className="truncate max-w-[120px]">
-              <h4 className="text-sm font-bold text-white truncate leading-tight group-hover:text-indigo-400 transition-colors">{studentName}</h4>
-              <p className="text-[11px] text-slate-400">3 Day Streak</p>
+              <h4 className="text-sm font-bold text-white truncate leading-tight group-hover:text-slate-400 transition-colors">{studentName}</h4>
+              <p className="text-[11px] text-slate-400">{user.fieldOfStudy || selectedCourse}</p>
             </div>
           </div>
           <span className="text-lg text-slate-500">•••</span>
@@ -1635,13 +1619,14 @@ export default function App() {
             <span className="text-[10px] text-slate-600">{selectedCourse}</span>
           </div>
           <div className="space-y-3">
-            {(newsUpdates.length ? newsUpdates : [{ id: 'fallback-news', title: `${selectedCourse} industry updates`, summary: 'Fresh learning updates will appear here as the news sync runs.', time: 'Today' }]).map((news) => (
+            {newsUpdates.map((news) => (
               <article key={news.id} className="border-b border-slate-800/70 pb-3 last:border-0 last:pb-0">
                 <h5 className="line-clamp-2 text-xs font-bold leading-snug text-white">{news.title}</h5>
                 <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-slate-500">{news.summary}</p>
-                <span className="mt-1 block text-[9px] text-indigo-400">{news.time} · @learnlite</span>
+                <span className="mt-1 block text-[9px] text-slate-400">{news.time} · @learnlite</span>
               </article>
             ))}
+            {!newsUpdates.length && <p className="text-[11px] leading-relaxed text-slate-500">No verified updates are available yet.</p>}
           </div>
         </div>
 
@@ -1669,7 +1654,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleSelectDirectoryUser(peer)}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 transition hover:bg-indigo-500 hover:text-white"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-500/30 bg-slate-500/10 text-slate-300 transition hover:bg-slate-500 hover:text-white"
                   title={`Message ${peer.name}`}
                   aria-label={`Message ${peer.name}`}
                 >
@@ -1683,16 +1668,15 @@ export default function App() {
         <div className="border-b border-slate-800 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-300">Suggested Spaces</span>
-            <span className="text-[10px] text-indigo-400">See all</span>
+            <span className="text-[10px] text-slate-400">See all</span>
           </div>
           <div className="mt-3 space-y-3">
-            {['Cybersec Lab', 'Node.js Builders', 'UI/UX Collective'].map((space) => (
-              <div key={space} className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{space}</span>
-                <button type="button" className="text-[10px] font-bold text-indigo-400 hover:text-white">Join</button>
-              </div>
-            ))}
+            <p className="text-[11px] leading-relaxed text-slate-500">Verified spaces will appear here when available.</p>
           </div>
+        </div>
+
+        <div className="border-b border-slate-800 px-4">
+          <AdContainer type="sidebar" user={user} />
         </div>
 
         <div className="mt-auto border-t border-slate-800 p-4">
@@ -1701,7 +1685,7 @@ export default function App() {
               Pro member · Wallet & Coins
             </button>
           ) : (
-            <button type="button" onClick={() => setShowPremiumModal(true)} className="w-full border border-indigo-500/40 px-3 py-2 text-left text-xs font-bold text-indigo-300">
+            <button type="button" onClick={() => setShowPremiumModal(true)} className="w-full border border-slate-500/40 px-3 py-2 text-left text-xs font-bold text-slate-300">
               Upgrade to Pro →
             </button>
           )}
@@ -1754,7 +1738,7 @@ export default function App() {
                       setShowProfileViewsModal(false);
                       openChatWith(visitor.name);
                     }}
-                    className="text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-xl transition-all shadow-md"
+                    className="text-[11px] font-bold bg-slate-600 hover:bg-slate-500 text-white px-3 py-1.5 rounded-xl transition-all shadow-md"
                   >
                     Message
                   </button>
@@ -1795,7 +1779,7 @@ export default function App() {
                   {avatarPreview ? (
                     <img src={avatarPreview} alt="Avatar Preview" className="w-14 h-14 rounded-2xl object-cover border border-slate-700 shadow" />
                   ) : (
-                    <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center font-bold text-white text-lg">
+                    <div className="w-14 h-14 rounded-2xl bg-slate-600 flex items-center justify-center font-bold text-white text-lg">
                       {studentName[0]}
                     </div>
                   )}
@@ -1813,7 +1797,7 @@ export default function App() {
                 />
                 <button
                   onClick={() => fileInputRef.current.click()}
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md shadow-indigo-600/20"
+                  className="bg-slate-600 hover:bg-slate-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md shadow-slate-600/20"
                 >
                   Upload Photo
                 </button>
@@ -1827,7 +1811,7 @@ export default function App() {
                   </div>
                   <button
                     onClick={() => setProfileSettings((prev) => ({ ...prev, isPublicAccount: !prev.isPublicAccount }))}
-                    className={`w-11 h-6 rounded-full transition-colors relative p-1 ${profileSettings.isPublicAccount ? 'bg-indigo-600' : 'bg-slate-800'}`}
+                    className={`w-11 h-6 rounded-full transition-colors relative p-1 ${profileSettings.isPublicAccount ? 'bg-slate-600' : 'bg-slate-800'}`}
                   >
                     <div className={`w-4 h-4 rounded-full bg-white transition-transform ${profileSettings.isPublicAccount ? 'translate-x-5' : 'translate-x-0'}`} />
                   </button>
@@ -1864,7 +1848,7 @@ export default function App() {
             <div className="pt-2 border-t border-slate-800 flex justify-end">
               <button
                 onClick={() => setShowSettingsModal(false)}
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-lg shadow-indigo-600/25"
+                className="w-full bg-slate-600 hover:bg-slate-500 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-lg shadow-slate-600/25"
               >
                 Save & Close
               </button>
@@ -1903,7 +1887,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab(item.label)}
                 className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
-                  isActive ? 'text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  isActive ? 'text-slate-400' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
                 title={item.label}
                 aria-label={item.label}
@@ -1934,7 +1918,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab(item.label)}
                 className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
-                  isActive ? 'text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  isActive ? 'text-slate-400' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                 }`}
                 title={item.label}
                 aria-label={item.label}
@@ -1961,10 +1945,10 @@ export default function App() {
 
       {showPremiumModal && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
-          <div className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl ${isPro ? 'border-cyan-500/20 bg-[#090D16]' : 'border-indigo-500/30 bg-slate-900'}`}>
+          <div className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl ${isPro ? 'border-cyan-500/20 bg-[#090D16]' : 'border-slate-500/30 bg-slate-900'}`}>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isPro ? 'text-cyan-300' : 'text-indigo-300'}`}>
+                <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isPro ? 'text-cyan-300' : 'text-slate-300'}`}>
                   {isPro ? 'Premium membership' : 'LearnLite Pro'}
                 </p>
                 <h2 className="mt-1 text-2xl font-black text-white">{isPro ? 'Premium 👑' : 'Upgrade to Pro ⚡'}</h2>

@@ -299,7 +299,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
       {/* Header & Custom Course Input */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-500/10 px-2.5 py-0.5 rounded-full border border-slate-500/20">
             Interactive Curriculum Engine
           </span>
         </div>
@@ -314,16 +314,16 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
             value={customCourse}
             onChange={(e) => setCustomCourse(e.target.value)}
             placeholder="Enter any course name (e.g., Quantum Physics, Digital Art, Rust)..."
-            className="flex-1 bg-slate-800/90 border border-slate-700 text-white px-4 py-3 rounded-xl focus:outline-none focus:border-indigo-500 text-xs sm:text-sm placeholder-gray-500 transition"
+            className="flex-1 bg-slate-800/90 border border-slate-700 text-white px-4 py-3 rounded-xl focus:outline-none focus:border-slate-500 text-xs sm:text-sm placeholder-gray-500 transition"
           />
           <button
             type="submit"
             disabled={generating}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-3 rounded-xl transition disabled:opacity-50 text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 whitespace-nowrap"
+            className="bg-slate-600 hover:bg-slate-500 text-white font-semibold px-5 py-3 rounded-xl transition disabled:opacity-50 text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-slate-600/30 whitespace-nowrap"
           >
             {generating ? (
               <>
-                <Sparkles size={16} className="animate-spin text-indigo-300" />
+                <Sparkles size={16} className="animate-spin text-slate-300" />
                 <span>Designing Syllabus...</span>
               </>
             ) : (
@@ -352,7 +352,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
               onClick={() => setSelectedRoadmap(roadmap)}
               className={`whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition shrink-0 ${
                 selectedRoadmap?.id === roadmap.id
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                  ? 'bg-slate-600 text-white shadow-lg shadow-slate-600/30'
                   : 'bg-slate-800/90 text-gray-300 hover:bg-slate-700/80 hover:text-white'
               }`}
             >
@@ -366,8 +366,8 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
       {loading || (!selectedRoadmap && roadmaps.length === 0) ? (
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl animate-pulse">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-950/80 border border-indigo-800/50 flex items-center justify-center text-indigo-400">
-              <Sparkles size={20} className="animate-spin text-indigo-400" />
+            <div className="w-10 h-10 rounded-xl bg-slate-950/80 border border-slate-800/50 flex items-center justify-center text-slate-400">
+              <Sparkles size={20} className="animate-spin text-slate-400" />
             </div>
             <div>
               <h3 className="text-base font-bold text-white">Loading your personalized roadmap...</h3>
@@ -396,13 +396,13 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
           <div className="border-b border-slate-800 pb-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <span className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">Active Syllabus</span>
+                <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Active Syllabus</span>
                 <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">{selectedRoadmap.courseName}</h3>
               </div>
               <button
                 type="button"
                 onClick={downloadRoadmapSlides}
-                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${isPro ? 'border-indigo-500/40 bg-indigo-600/20 text-indigo-200 hover:bg-indigo-600' : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-amber-500/40 hover:text-amber-200'}`}
+                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${isPro ? 'border-slate-500/40 bg-slate-600/20 text-slate-200 hover:bg-slate-600' : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-amber-500/40 hover:text-amber-200'}`}
               >
                 {isPro ? <Download size={14} /> : <Lock size={14} />}
                 Download as Slides
@@ -412,9 +412,9 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
             <p className="text-gray-300 mt-2 text-xs sm:text-sm leading-relaxed">{selectedRoadmap.description}</p>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-4">
+          <div className="space-y-3 rounded-2xl border border-slate-500/20 bg-slate-500/5 p-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">Choose a specialization</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-300">Choose a specialization</p>
               <p className="mt-1 text-xs text-slate-400">Expand this course into a focused nested roadmap.</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -425,24 +425,24 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
                     type="button"
                     key={track.name}
                     onClick={() => setSelectedSpecialization(isSelected ? null : track)}
-                    className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${isSelected ? 'border-indigo-400/60 bg-indigo-600/20' : 'border-slate-700 bg-slate-900/70 hover:border-indigo-500/50'}`}
+                    className={`flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${isSelected ? 'border-slate-400/60 bg-slate-600/20' : 'border-slate-700 bg-slate-900/70 hover:border-slate-500/50'}`}
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-xs font-bold text-white">{track.name}</span>
                       <span className="mt-1 block text-[11px] leading-relaxed text-slate-400">{track.description}</span>
                     </span>
-                    <ChevronDown size={15} className={`shrink-0 text-indigo-300 transition-transform ${isSelected ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={15} className={`shrink-0 text-slate-300 transition-transform ${isSelected ? 'rotate-180' : ''}`} />
                   </button>
                 );
               })}
             </div>
             {selectedSpecialization && (
               <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
-                <p className="text-xs font-bold text-indigo-300">Nested roadmap: {selectedSpecialization.name}</p>
+                <p className="text-xs font-bold text-slate-300">Nested roadmap: {selectedSpecialization.name}</p>
                 <ol className="mt-3 grid gap-2 sm:grid-cols-2">
                   {selectedSpecialization.stages.map((nestedStage, index) => (
                     <li key={nestedStage} className="flex items-center gap-2 text-xs text-slate-300">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-[10px] font-bold text-indigo-300">{index + 1}</span>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-500/20 text-[10px] font-bold text-slate-300">{index + 1}</span>
                       <span className="truncate">{nestedStage}</span>
                     </li>
                   ))}
@@ -453,7 +453,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
 
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-              <h4 className="text-xs font-semibold text-indigo-400 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Curriculum Milestones ({selectedRoadmap.stages?.length || 0} Stages)
               </h4>
               <span className="text-[11px] text-gray-400">
@@ -465,10 +465,10 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
               {selectedRoadmap.stages?.map((stage) => (
                 <div 
                   key={stage.id} 
-                  className="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 space-y-3.5 transition hover:border-indigo-500/50 hover:bg-slate-800/80 group shadow-sm"
+                  className="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 space-y-3.5 transition hover:border-slate-500/50 hover:bg-slate-800/80 group shadow-sm"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs bg-indigo-500/10 text-indigo-400 font-semibold px-2.5 py-1 rounded-md border border-indigo-500/20">
+                    <span className="text-xs bg-slate-500/10 text-slate-400 font-semibold px-2.5 py-1 rounded-md border border-slate-500/20">
                       Stage {stage.stageOrder}
                     </span>
                     <span className="text-[11px] text-gray-400 flex items-center gap-1">
@@ -477,7 +477,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
                   </div>
 
                   <div>
-                    <h5 className="text-base sm:text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">
+                    <h5 className="text-base sm:text-lg font-bold text-white group-hover:text-slate-300 transition-colors">
                       {stage.title}
                     </h5>
                     <p className="text-gray-300 text-xs sm:text-sm mt-1 leading-relaxed">
@@ -496,15 +496,15 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => handleStageClick(stage, 'curriculum')}
-                        className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/60 hover:bg-indigo-600 text-gray-200 hover:text-white transition flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/60 hover:bg-slate-600 text-gray-200 hover:text-white transition flex items-center gap-1.5"
                       >
-                        <Video size={13} className="text-indigo-400" />
+                        <Video size={13} className="text-slate-400" />
                         <span>Curriculum & Video</span>
                       </button>
 
                       <button
                         onClick={() => handleStageClick(stage, 'quiz')}
-                        className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white transition flex items-center gap-1.5 border border-indigo-500/30"
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-600/20 hover:bg-slate-600 text-slate-300 hover:text-white transition flex items-center gap-1.5 border border-slate-500/30"
                       >
                         <CheckSquare size={13} />
                         <span>Practice Quiz</span>
@@ -513,7 +513,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
 
                     <button
                       onClick={() => handleStageClick(stage, 'curriculum')}
-                      className="text-xs text-indigo-400 font-medium flex items-center gap-1 hover:text-indigo-300 transition-colors ml-auto"
+                      className="text-xs text-slate-400 font-medium flex items-center gap-1 hover:text-slate-300 transition-colors ml-auto"
                     >
                       <span>Full Stage View</span>
                       <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
@@ -535,7 +535,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
             <div className="p-4 sm:p-6 border-b border-slate-800 flex items-start justify-between bg-slate-950/80">
               <div className="pr-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-500/10 px-2.5 py-0.5 rounded-full border border-slate-500/20">
                     Stage {stageCatalogData?.stageOrder || 'Milestone'}
                   </span>
                   {stageCatalogData?.catalog?.difficulty && (
@@ -546,14 +546,14 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
 
                   {showUpgradeModal && (
                     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-                      <div className="w-full max-w-sm rounded-3xl border border-indigo-500/30 bg-slate-900 p-6 text-center shadow-2xl">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300"><Lock size={20} /></div>
+                      <div className="w-full max-w-sm rounded-3xl border border-slate-500/30 bg-slate-900 p-6 text-center shadow-2xl">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-500/15 text-slate-300"><Lock size={20} /></div>
                         <h3 className="mt-4 text-lg font-black text-white">Slides are a Pro feature</h3>
                         <p className="mt-2 text-sm leading-relaxed text-slate-400">Export polished roadmap slides and keep your learning plan ready offline with LearnLite Pro.</p>
-                        <p className="mt-3 text-sm font-bold text-indigo-300">Join Pro for ₦2,000/mo</p>
+                        <p className="mt-3 text-sm font-bold text-slate-300">Join Pro for ₦2,000/mo</p>
                         <div className="mt-5 flex gap-2">
                           <button type="button" onClick={() => setShowUpgradeModal(false)} className="flex-1 rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-700">Not now</button>
-                          <button type="button" onClick={() => { setShowUpgradeModal(false); }} className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-500">View Pro plan</button>
+                          <button type="button" onClick={() => { setShowUpgradeModal(false); }} className="flex-1 rounded-xl bg-slate-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-500">View Pro plan</button>
                         </div>
                       </div>
                     </div>
@@ -585,7 +585,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
             <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1 text-slate-100">
               {stageCatalogLoading && !stageCatalogData?.description ? (
                 <div className="py-20 text-center space-y-3">
-                  <Sparkles size={32} className="animate-spin text-indigo-400 mx-auto" />
+                  <Sparkles size={32} className="animate-spin text-slate-400 mx-auto" />
                   <p className="text-sm font-medium text-white">Fetching stage curriculum and video...</p>
                   <p className="text-xs text-gray-400">Loading module catalog and 5-type assessment payload.</p>
                 </div>
@@ -611,7 +611,7 @@ export default function RoadmapExplore({ isPro = false, userCourses = [] }) {
             <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex justify-end">
               <button
                 onClick={closeCatalogModal}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-xl text-xs font-bold transition shadow-md"
+                className="bg-slate-600 hover:bg-slate-500 text-white px-5 py-2 rounded-xl text-xs font-bold transition shadow-md"
               >
                 Close View
               </button>

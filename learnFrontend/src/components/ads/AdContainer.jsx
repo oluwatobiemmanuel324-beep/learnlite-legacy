@@ -1,74 +1,58 @@
 import { useEffect, useState } from 'react';
 
 const ADSENSE_SCRIPT_ID = 'learnlite-adsense-script';
+const ADSENSE_CLIENT_ID = import.meta.env.VITE_ADSENSE_CLIENT_ID || 'ca-pub-9257357816033021';
+const SLOT_BY_TYPE = {
+  sidebar: import.meta.env.VITE_ADSENSE_SIDEBAR_SLOT || import.meta.env.VITE_ADSENSE_FEED_SLOT,
+  inFeed: import.meta.env.VITE_ADSENSE_FEED_SLOT,
+};
 
-export default function AdContainer(props) {
-  if (props.user?.isPro === true) return null;
-  return <AdSlot {...props} />;
-}
-
-function AdSlot({
-  user,
-  adSlot,
-  adFormat = 'auto',
-  fullWidthResponsive = true,
-}) {
+export default function AdContainer({ type = 'inFeed', user }) {
+  const adSlot = SLOT_BY_TYPE[type];
+  const isEligible = Boolean(user && user.isPro !== true && user.role === 'LEARNER');
   const [hasConsent, setHasConsent] = useState(
-    () => localStorage.getItem('learnlite-cookie-consent') === 'accepted'
+    () => typeof window !== 'undefined' && localStorage.getItem('learnlite-cookie-consent') === 'accepted'
   );
-  const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID;
 
   useEffect(() => {
-    const handleConsent = () => setHasConsent(
-      localStorage.getItem('learnlite-cookie-consent') === 'accepted'
-    );
+    const handleConsent = () => setHasConsent(localStorage.getItem('learnlite-cookie-consent') === 'accepted');
     window.addEventListener('learnlite-cookie-consent', handleConsent);
     return () => window.removeEventListener('learnlite-cookie-consent', handleConsent);
   }, []);
 
   useEffect(() => {
-    if (!hasConsent || !clientId || !adSlot) return;
-
-    const loadAdsense = () => {
-      try {
-        window.adsbygoogle = window.adsbygoogle || [];
-        window.adsbygoogle.push({});
-      } catch (error) {
-        console.warn('[Ads] AdSense slot initialization failed:', error);
-      }
-    };
-
-    if (document.getElementById(ADSENSE_SCRIPT_ID)) {
-      loadAdsense();
-      return;
-    }
-
+    if (!isEligible || !hasConsent || !adSlot || document.getElementById(ADSENSE_SCRIPT_ID)) return;
     const script = document.createElement('script');
     script.id = ADSENSE_SCRIPT_ID;
     script.async = true;
     script.crossOrigin = 'anonymous';
-    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
-    script.onload = loadAdsense;
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADSENSE_CLIENT_ID)}`;
     document.head.appendChild(script);
-  }, [adSlot, clientId, hasConsent]);
+  }, [adSlot, hasConsent, isEligible]);
 
-  if (!hasConsent || !clientId || !adSlot) return null;
+  useEffect(() => {
+    if (!isEligible || !hasConsent || !adSlot) return;
+    try {
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adsbygoogle.push({});
+    } catch (error) {
+      console.warn('[Ads] AdSense slot initialization failed:', error);
+    }
+  }, [adSlot, hasConsent, isEligible]);
+
+  if (!isEligible || !hasConsent || !adSlot) return null;
 
   return (
-    <aside className="my-4 px-2" aria-label="Sponsored advertisement">
-      <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-500">
-        Sponsored
-      </span>
-      <div className="min-h-[90px] overflow-hidden rounded-lg border border-slate-800/60 bg-slate-950/30 p-2">
-        <ins
-          className="adsbygoogle block"
-          style={{ display: 'block' }}
-          data-ad-client={clientId}
-          data-ad-slot={adSlot}
-          data-ad-format={adFormat}
-          data-full-width-responsive={fullWidthResponsive ? 'true' : 'false'}
-        />
-      </div>
+    <aside className={`relative my-4 bg-slate-950 border border-slate-800/80 rounded-xl p-3 ${type === 'sidebar' ? 'min-h-[250px]' : 'min-h-[90px]'}`} aria-label="Sponsored advertisement">
+      <span className="absolute right-3 top-2 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Sponsored</span>
+      <ins
+        className="adsbygoogle block pt-4"
+        style={{ display: 'block', minHeight: type === 'sidebar' ? 250 : 90 }}
+        data-ad-client={ADSENSE_CLIENT_ID}
+        data-ad-slot={adSlot}
+        data-ad-format={type === 'sidebar' ? 'rectangle' : 'auto'}
+        data-full-width-responsive="true"
+      />
     </aside>
   );
 }

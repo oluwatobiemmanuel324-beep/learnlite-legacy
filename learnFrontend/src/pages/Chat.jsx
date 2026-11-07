@@ -222,7 +222,7 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
                   msg.sender === userName 
                     ? 'bg-emerald-600 text-white rounded-br-none' 
                     : msg.sender === 'LearnLite AI'
-                    ? 'bg-indigo-950 border border-indigo-800 text-indigo-200 rounded-bl-none'
+                    ? 'bg-slate-950 border border-slate-800 text-slate-200 rounded-bl-none'
                     : 'bg-slate-800 text-slate-200 rounded-bl-none'
                 }`}>
                   {msg.text}

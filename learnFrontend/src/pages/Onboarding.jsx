@@ -132,7 +132,7 @@ export default function Onboarding({ user, onComplete }) {
             <p>{error}</p>
             <button
               onClick={() => { localStorage.clear(); window.location.href = '/login'; }}
-              className="underline font-bold text-indigo-400 hover:text-indigo-300 block mx-auto pt-1"
+              className="underline font-bold text-slate-400 hover:text-slate-300 block mx-auto pt-1"
             >
               Click here to Log In Fresh
             </button>
@@ -155,7 +155,7 @@ export default function Onboarding({ user, onComplete }) {
                     onClick={() => toggleCourse(course)}
                     className={`p-3 rounded-xl border text-xs font-bold text-left transition flex items-center justify-between ${
                       isSelected
-                        ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md shadow-indigo-600/10'
+                        ? 'bg-slate-600/20 border-slate-500 text-white shadow-md shadow-slate-600/10'
                         : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
                     }`}
                   >
@@ -178,7 +178,7 @@ export default function Onboarding({ user, onComplete }) {
                 value={customCourseInput}
                 onChange={(e) => setCustomCourseInput(e.target.value)}
                 placeholder="e.g. Business administration..."
-                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-slate-500"
               />
               <button
                 type="button"
@@ -193,7 +193,7 @@ export default function Onboarding({ user, onComplete }) {
           <button
             type="submit"
             disabled={loading || selectedCourses.length === 0}
-            className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white p-3.5 rounded-xl font-bold text-sm transition shadow-lg shadow-indigo-600/20 flex items-center justify-center space-x-2"
+            className="w-full bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-white p-3.5 rounded-xl font-bold text-sm transition shadow-lg shadow-slate-600/20 flex items-center justify-center space-x-2"
           >
             {loading ? (
               <span>Generating Your Workspace...</span>

@@ -69,7 +69,7 @@ export default function ChatModal({
                   className="flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden p-3 bg-gray-800/60 hover:bg-gray-800/90 rounded-xl border border-gray-700/50 cursor-pointer transition-colors shadow-sm"
                 >
                   {/* Avatar */}
-                  <div className="w-10 h-10 rounded-full bg-indigo-600/30 flex items-center justify-center text-indigo-300 font-bold shrink-0 border border-indigo-500/30">
+                  <div className="w-10 h-10 rounded-full bg-slate-600/30 flex items-center justify-center text-slate-300 font-bold shrink-0 border border-slate-500/30">
                     {cleanUsername?.[0]?.toUpperCase() || 'U'}
                   </div>
 

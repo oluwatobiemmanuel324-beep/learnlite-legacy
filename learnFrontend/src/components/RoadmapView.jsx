@@ -249,7 +249,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
           onClick={() => setActiveTab('curriculum')}
           className={`flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
             activeTab === 'curriculum'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+              ? 'bg-slate-600 text-white shadow-md shadow-slate-600/30'
               : 'text-gray-400 hover:text-white hover:bg-gray-800/40'
           }`}
         >
@@ -259,13 +259,13 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
           onClick={() => setActiveTab('quiz')}
           className={`flex-1 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
             activeTab === 'quiz'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+              ? 'bg-slate-600 text-white shadow-md shadow-slate-600/30'
               : 'text-gray-400 hover:text-white hover:bg-gray-800/40'
           }`}
         >
           <span>📝 Practice Quiz</span>
           {questions.length > 0 && (
-            <span className="text-[11px] bg-slate-900/60 px-2 py-0.5 rounded-full border border-indigo-400/30">
+            <span className="text-[11px] bg-slate-900/60 px-2 py-0.5 rounded-full border border-slate-400/30">
               {questions.length} Qs
             </span>
           )}
@@ -279,7 +279,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Stage Overview Description */}
           <div className={`${isPro ? 'bg-black' : 'bg-slate-900/80'} p-5 rounded-2xl border border-slate-800 space-y-3`}>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Layers size={15} /> Stage Curriculum Overview
             </h4>
             <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-line">
@@ -291,7 +291,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                 {stage.keyTopics.split(',').map((t, idx) => (
                   <span
                     key={idx}
-                    className="text-xs bg-slate-800 text-indigo-300 px-2.5 py-1 rounded-md border border-slate-700/60"
+                    className="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700/60"
                   >
                     {t.trim()}
                   </span>
@@ -300,17 +300,17 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
             )}
 
           <div className={`${isPro ? 'bg-black' : 'bg-slate-950/60'} rounded-2xl border border-slate-800 p-4 space-y-3`}>
-                <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
+                <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
                   <Layers size={15} /> Visual learning flow
                 </h4>
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
                   {diagramTopics.map((topic, index) => (
                     <React.Fragment key={topic}>
                       <div className="min-w-[150px] rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 text-center text-xs font-semibold text-slate-200">
-                        <span className="mb-1 block text-[10px] text-indigo-300">Step {index + 1}</span>
+                        <span className="mb-1 block text-[10px] text-slate-300">Step {index + 1}</span>
                         {topic}
                       </div>
-                      {index < diagramTopics.length - 1 && <ChevronRight className="shrink-0 text-indigo-400" size={16} />}
+                      {index < diagramTopics.length - 1 && <ChevronRight className="shrink-0 text-slate-400" size={16} />}
                     </React.Fragment>
                   ))}
                 </div>
@@ -320,10 +320,10 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
           {/* Embedded Targeted Video Tutorial */}
           <div className={`${isPro ? 'bg-black' : 'bg-gray-900'} border border-gray-800 rounded-2xl p-4 space-y-3`}>
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-indigo-400 flex items-center gap-2">
+              <h4 className="text-sm font-bold text-slate-400 flex items-center gap-2">
                 🎬 {courseName || stage?.roadmap?.courseName || 'Course'} Tutorial: {stage.title}
               </h4>
-              <span className="text-xs bg-indigo-950 text-indigo-300 border border-indigo-800 px-2.5 py-1 rounded-full font-medium">
+              <span className="text-xs bg-slate-950 text-slate-300 border border-slate-800 px-2.5 py-1 rounded-full font-medium">
                 Targeted Lesson
               </span>
             </div>
@@ -360,7 +360,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-indigo-400 hover:text-indigo-300 underline font-medium"
+                className="text-slate-400 hover:text-slate-300 underline font-medium"
               >
                 Open in YouTube ↗
               </a>
@@ -370,7 +370,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
           {/* Catalog Modules Breakdown (if available) */}
           {stage?.catalog?.modules && stage.catalog.modules.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <BookOpen size={14} /> Step-by-Step Curriculum Modules
               </h4>
               <div className="space-y-3">
@@ -380,7 +380,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                     className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-indigo-300">
+                      <span className="text-xs font-bold text-slate-300">
                         Step {mod.step || index + 1}: {mod.title}
                       </span>
                       {mod.estimatedMinutes && (
@@ -414,7 +414,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
           {/* Practical Exercises & Labs */}
           {stage?.catalog?.practicalExercises && stage.catalog.practicalExercises.length > 0 && (
             <div className="space-y-2.5">
-              <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Code2 size={14} /> Practical Labs & Projects
               </h4>
               <div className="grid gap-3">
@@ -423,7 +423,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                     <h5 className="text-xs font-bold text-white mb-1">{ex.title}</h5>
                     <p className="text-xs text-gray-300">{ex.description}</p>
                     {ex.deliverable && (
-                      <div className="mt-2 text-[11px] text-indigo-300">
+                      <div className="mt-2 text-[11px] text-slate-300">
                         <strong>Deliverable:</strong> {ex.deliverable}
                       </div>
                     )}
@@ -434,16 +434,16 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
           )}
 
           {/* Call-to-action button to jump to Practice Quiz */}
-          <div className="p-4 bg-indigo-950/40 border border-indigo-800/50 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-4 bg-slate-950/40 border border-slate-800/50 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
             <div>
               <h5 className="text-sm font-bold text-white">Ready to validate your knowledge?</h5>
-              <p className="text-xs text-indigo-200">
+              <p className="text-xs text-slate-200">
                 Take the 5-question real-exam simulation assessment to test your mastery.
               </p>
             </div>
             <button
               onClick={() => setActiveTab('quiz')}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/30 whitespace-nowrap"
+              className="bg-slate-600 hover:bg-slate-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition shadow-lg shadow-slate-600/30 whitespace-nowrap"
             >
               Start Practice Quiz ➔
             </button>
@@ -474,7 +474,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                     ? 'bg-rose-500/20 text-rose-400 border-rose-500/50 animate-pulse'
                     : timeLeft <= 60
                     ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                    : 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30'
+                    : 'bg-slate-500/10 text-slate-300 border-slate-500/30'
                 }`}
               >
                 <Clock size={14} />
@@ -518,7 +518,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
               <div className="pt-2 flex justify-center">
                 <button
                   onClick={handleRetakeQuiz}
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-md"
+                  className="bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-md"
                 >
                   <RotateCcw size={14} />
                   <span>Retake Assessment</span>
@@ -547,7 +547,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                 >
                   {/* Question Header & Type Badge */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold px-2 py-0.5 bg-indigo-900/50 text-indigo-300 rounded border border-indigo-700 tracking-wider">
+                    <span className="text-[11px] font-bold px-2 py-0.5 bg-slate-900/50 text-slate-300 rounded border border-slate-700 tracking-wider">
                       {q.type}
                     </span>
 
@@ -594,8 +594,8 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                                 : isIncorrectChosen
                                 ? 'bg-rose-950/40 border-rose-500 text-rose-200'
                                 : isSelected
-                                ? 'bg-indigo-600/20 border-indigo-500 text-white'
-                                : 'bg-gray-800/80 border-gray-700/70 text-gray-200 hover:border-indigo-500/60'
+                                ? 'bg-slate-600/20 border-slate-500 text-white'
+                                : 'bg-gray-800/80 border-gray-700/70 text-gray-200 hover:border-slate-500/60'
                             }`}
                           >
                             <input
@@ -604,7 +604,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                               disabled={submitted}
                               checked={isSelected}
                               onChange={() => handleSingleSelect(qId, opt)}
-                              className="text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                              className="text-slate-600 focus:ring-slate-500 w-4 h-4 cursor-pointer"
                             />
                             <span className="flex-1">{opt}</span>
                           </label>
@@ -634,8 +634,8 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                                 : isIncorrectChosen
                                 ? 'bg-rose-950/40 border-rose-500 text-rose-200'
                                 : isSelected
-                                ? 'bg-indigo-600/20 border-indigo-500 text-white'
-                                : 'bg-gray-800/80 border-gray-700/70 text-gray-200 hover:border-indigo-500/60'
+                                ? 'bg-slate-600/20 border-slate-500 text-white'
+                                : 'bg-gray-800/80 border-gray-700/70 text-gray-200 hover:border-slate-500/60'
                             }`}
                           >
                             <input
@@ -643,7 +643,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                               disabled={submitted}
                               checked={isSelected}
                               onChange={() => handleMultipleSelect(qId, opt)}
-                              className="text-indigo-600 rounded focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                              className="text-slate-600 rounded focus:ring-slate-500 w-4 h-4 cursor-pointer"
                             />
                             <span className="flex-1">{opt}</span>
                           </label>
@@ -674,7 +674,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                                 ? 'bg-rose-600 text-white border-rose-400'
                                 : isSelected
                                 ? val === 'True'
-                                  ? 'bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/30'
+                                  ? 'bg-slate-600 text-white border-slate-500 shadow-lg shadow-slate-600/30'
                                   : 'bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-600/30'
                                 : 'bg-gray-800 border-gray-700 text-white hover:bg-gray-700'
                             }`}
@@ -700,7 +700,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                             ? review?.isCorrect
                               ? 'border-emerald-500 bg-emerald-950/30'
                               : 'border-rose-500 bg-rose-950/30'
-                            : 'border-gray-700 focus:border-indigo-500'
+                            : 'border-gray-700 focus:border-slate-500'
                         }`}
                       />
                       {submitted && !review?.isCorrect && (
@@ -740,10 +740,10 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                                     onClick={() => handleSelectLeft(left)}
                                     className={`w-full text-left p-2.5 rounded-xl border text-xs transition ${
                                       isCurrentSelected
-                                        ? 'bg-indigo-600 text-white border-indigo-400 shadow-md ring-2 ring-indigo-400/50'
+                                        ? 'bg-slate-600 text-white border-slate-400 shadow-md ring-2 ring-slate-400/50'
                                         : isMatched
-                                        ? 'bg-indigo-950/60 border-indigo-700/60 text-indigo-200'
-                                        : 'bg-gray-800 border-gray-700 text-gray-200 hover:border-indigo-500'
+                                        ? 'bg-slate-950/60 border-slate-700/60 text-slate-200'
+                                        : 'bg-gray-800 border-gray-700 text-gray-200 hover:border-slate-500'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between">
@@ -773,16 +773,16 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                                     onClick={() => handleSelectRight(qId, right)}
                                     className={`w-full text-left p-2.5 rounded-xl border text-xs transition ${
                                       matchedLeft
-                                        ? 'bg-indigo-950/60 border-indigo-700 text-indigo-200'
+                                        ? 'bg-slate-950/60 border-slate-700 text-slate-200'
                                         : selectedLeftItem
-                                        ? 'bg-gray-800 border-indigo-500/60 text-white hover:bg-indigo-600/20'
+                                        ? 'bg-gray-800 border-slate-500/60 text-white hover:bg-slate-600/20'
                                         : 'bg-gray-800 border-gray-700 text-gray-300 hover:border-gray-600'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between">
                                       <span>{right}</span>
                                       {matchedLeft && (
-                                        <span className="text-[10px] bg-indigo-900 px-1.5 py-0.5 rounded text-indigo-300 truncate max-w-[100px]">
+                                        <span className="text-[10px] bg-slate-900 px-1.5 py-0.5 rounded text-slate-300 truncate max-w-[100px]">
                                           Matched
                                         </span>
                                       )}
@@ -803,7 +803,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                                   className="flex items-center justify-between gap-2 text-xs bg-slate-800/80 p-1.5 rounded-lg border border-slate-700/40"
                                 >
                                   <div className="flex items-center gap-1.5 truncate">
-                                    <span className="text-indigo-300 font-medium truncate">{l}</span>
+                                    <span className="text-slate-300 font-medium truncate">{l}</span>
                                     <span className="text-gray-500">➔</span>
                                     <span className="text-gray-300 truncate">{r}</span>
                                   </div>
@@ -859,7 +859,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
                   {/* Review Explanation Trace */}
                   {submitted && q.explanation && (
                     <div className="mt-3 p-3 bg-slate-900/80 rounded-xl border border-slate-700/60 text-xs text-gray-300 space-y-1">
-                      <strong className="text-indigo-300 block">💡 Concept Explanation:</strong>
+                      <strong className="text-slate-300 block">💡 Concept Explanation:</strong>
                       <p className="leading-relaxed">{q.explanation}</p>
                     </div>
                   )}
@@ -874,7 +874,7 @@ export default function RoadmapView({ stage, courseName, onClose, onCompleteStag
               <button
                 type="button"
                 onClick={() => handleSubmitQuiz(false)}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-3 rounded-xl transition text-xs sm:text-sm shadow-lg shadow-indigo-600/30 flex items-center gap-2"
+                className="bg-slate-600 hover:bg-slate-500 text-white font-bold px-6 py-3 rounded-xl transition text-xs sm:text-sm shadow-lg shadow-slate-600/30 flex items-center gap-2"
               >
                 <Send size={15} />
                 <span>Submit Assessment</span>
