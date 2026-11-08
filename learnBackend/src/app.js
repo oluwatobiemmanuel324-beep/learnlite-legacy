@@ -31,6 +31,19 @@ const normalizeOrigin = (origin) => {
   }
 };
 
+const isAllowedNgrokOrigin = (origin) => {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_NGROK_CORS !== 'true') {
+    return false;
+  }
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'https:' &&
+      (url.hostname.endsWith('.ngrok-free.dev') || url.hostname.endsWith('.ngrok.io'));
+  } catch {
+    return false;
+  }
+};
+
 const configuredOrigins = [
   process.env.FRONTEND_URL,
   process.env.STAGING_FRONTEND_URL,
@@ -54,10 +67,14 @@ if (process.env.NODE_ENV !== 'production') {
 // Middleware
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(normalizeOrigin(origin))) {
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (!origin || allowedOrigins.has(normalizedOrigin) || isAllowedNgrokOrigin(normalizedOrigin)) {
       return callback(null, true);
     }
-    return callback(new Error('CORS origin is not allowed.'));
+    const error = new Error(`CORS origin is not allowed: ${origin}`);
+    error.status = 403;
+    error.code = 'CORS_ORIGIN_NOT_ALLOWED';
+    return callback(error);
   },
   credentials: true,
 }));
@@ -90,6 +107,9 @@ app.get('/', (req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
+  if (err.code === 'CORS_ORIGIN_NOT_ALLOWED') {
+    return res.status(403).json({ success: false, message: 'This frontend origin is not allowed by the API.' });
+  }
   console.error('Global Server Error:', err);
   res.status(err.status || 500).json({
     success: false,

@@ -275,7 +275,7 @@ export default function App() {
       }, 5000);
     } catch (error) {
       console.error('[Pro subscription] OPay initialization failed:', error);
-      setOpayStatus('OPay checkout is temporarily unavailable. Please try again or use Dev Mode below.');
+      setOpayStatus(error.message || 'OPay checkout is unavailable. Check the backend payment configuration.');
     }
   };
 
