@@ -1,3 +1,5 @@
+import https from 'node:https';
+
 const OPAY_SANDBOX_BASE_URL = 'https://sandbox-cashierapi.opaycheckout.com';
 const OPAY_PRODUCTION_BASE_URL = 'https://cashierapi.opaycheckout.com';
 const CHECKOUT_PATH = '/api/v1/international/cashier/create';
@@ -33,6 +35,38 @@ export function getMissingOpayConfig() {
 
 export const isOpayConfigured = () => getMissingOpayConfig().length === 0;
 
+function requestWithHttpsAgent(endpointUrl, options) {
+  return new Promise((resolve, reject) => {
+    const endpoint = new URL(endpointUrl);
+    const request = https.request(endpoint, {
+      method: options.method,
+      headers: options.headers,
+      agent: new https.Agent({ keepAlive: true }),
+    }, (response) => {
+      const chunks = [];
+      response.on('data', (chunk) => chunks.push(chunk));
+      response.on('end', () => {
+        const body = Buffer.concat(chunks).toString('utf8');
+        resolve({
+          ok: response.statusCode >= 200 && response.statusCode < 300,
+          status: response.statusCode,
+          json: async () => {
+            try {
+              return body ? JSON.parse(body) : {};
+            } catch {
+              return {};
+            }
+          },
+        });
+      });
+    });
+
+    request.on('error', reject);
+    request.write(options.body);
+    request.end();
+  });
+}
+
 export async function createOpayCheckout({
   reference,
   productName,
@@ -53,7 +87,8 @@ export async function createOpayCheckout({
     throw error;
   }
 
-  const response = await fetch(`${config.baseUrl}${process.env.OPAY_CHECKOUT_PATH || CHECKOUT_PATH}`, {
+  const endpointUrl = `${config.baseUrl}${process.env.OPAY_CHECKOUT_PATH || CHECKOUT_PATH}`;
+  const requestOptions = {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${config.secretKey}`,
@@ -72,7 +107,33 @@ export async function createOpayCheckout({
       returnUrl: returnUrl || config.returnUrl,
       callbackUrl: callbackUrl || config.callbackUrl,
     }),
-  });
+  };
+
+  let response;
+  try {
+    response = await fetch(endpointUrl, requestOptions);
+  } catch (error) {
+    console.error('[OPay Detailed Fetch Error]', {
+      message: error.message,
+      cause: error.cause,
+      code: error.code,
+      endpoint: endpointUrl,
+    });
+
+    try {
+      console.warn('[OPay] Retrying checkout request with the HTTPS agent fallback');
+      response = await requestWithHttpsAgent(endpointUrl, requestOptions);
+    } catch (fallbackError) {
+      console.error('[OPay HTTPS Agent Error]', {
+        message: fallbackError.message,
+        cause: fallbackError.cause,
+        code: fallbackError.code,
+        endpoint: endpointUrl,
+      });
+      error.fallbackError = fallbackError.message;
+      throw error;
+    }
+  }
 
   const payload = await response.json().catch(() => ({}));
   console.log('[OPay] Checkout response', {
