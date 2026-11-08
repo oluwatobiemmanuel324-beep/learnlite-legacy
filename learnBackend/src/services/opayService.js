@@ -1,5 +1,5 @@
-const SANDBOX_BASE_URL = 'https://sandbox-cashierapi.opayweb.com';
-const PRODUCTION_BASE_URL = 'https://api.opaycheckout.com';
+const OPAY_SANDBOX_BASE_URL = 'https://sandbox-cashierapi.opaycheckout.com';
+const OPAY_PRODUCTION_BASE_URL = 'https://cashierapi.opaycheckout.com';
 const CHECKOUT_PATH = '/api/v1/international/cashier/create';
 const LOCAL_MERCHANT_ID = '256626110711702';
 const isLocalDevelopment = () => process.env.NODE_ENV !== 'production';
@@ -11,8 +11,8 @@ const getConfig = () => {
   return {
     environment,
     baseUrl: environment === 'sandbox'
-      ? SANDBOX_BASE_URL
-      : (process.env.OPAY_BASE_URL || PRODUCTION_BASE_URL),
+      ? OPAY_SANDBOX_BASE_URL
+      : (process.env.OPAY_BASE_URL || OPAY_PRODUCTION_BASE_URL),
     merchantId: process.env.OPAY_MERCHANT_ID || (isLocalDevelopment() ? LOCAL_MERCHANT_ID : null),
     publicKey: process.env.OPAY_PUBLIC_KEY || null,
     secretKey: process.env.OPAY_SECRET_KEY,
