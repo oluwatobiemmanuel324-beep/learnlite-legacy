@@ -10,11 +10,20 @@ import db from './config/db.js';
 dotenv.config();
 
 const server = http.createServer(app);
+const socketOrigins = [
+  process.env.FRONTEND_URL,
+  process.env.STAGING_FRONTEND_URL,
+  process.env.FRONTEND_URLS,
+  process.env.VERCEL_FRONTEND_URL,
+]
+  .filter(Boolean)
+  .flatMap((value) => String(value).split(',').map((origin) => origin.trim()));
 
 // Initialize Socket.io with CORS configuration
 const io = new Server(server, { 
   cors: { 
-    origin: '*', 
+    origin: socketOrigins.length ? socketOrigins : ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    credentials: true,
     methods: ['GET', 'POST'] 
   } 
 });

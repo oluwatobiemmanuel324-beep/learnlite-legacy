@@ -23,16 +23,36 @@ import eliteBuilderRoutes from './routes/eliteBuilderRoutes.js';
 const app = express();
 dotenv.config();
 
-const allowedOrigins = [
+const normalizeOrigin = (origin) => {
+  try {
+    return new URL(origin).origin;
+  } catch {
+    return null;
+  }
+};
+
+const configuredOrigins = [
   process.env.FRONTEND_URL,
   process.env.STAGING_FRONTEND_URL,
+  process.env.FRONTEND_URLS,
+  process.env.VERCEL_FRONTEND_URL,
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
-].filter(Boolean);
+]
+  .filter(Boolean)
+  .flatMap((value) => String(value).split(','))
+  .map((origin) => normalizeOrigin(origin.trim()))
+  .filter(Boolean);
+
+const allowedOrigins = new Set(configuredOrigins);
+if (process.env.NODE_ENV !== 'production') {
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+}
 
 // Middleware
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.has(normalizeOrigin(origin))) {
       return callback(null, true);
     }
     return callback(new Error('CORS origin is not allowed.'));
