@@ -15,6 +15,8 @@ const socketOrigins = [
   process.env.STAGING_FRONTEND_URL,
   process.env.FRONTEND_URLS,
   process.env.VERCEL_FRONTEND_URL,
+  process.env.NGROK_URL,
+  process.env.NGROK_URLS,
 ]
   .filter(Boolean)
   .flatMap((value) => String(value).split(',').map((origin) => origin.trim()));

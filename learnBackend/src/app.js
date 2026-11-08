@@ -36,6 +36,8 @@ const configuredOrigins = [
   process.env.STAGING_FRONTEND_URL,
   process.env.FRONTEND_URLS,
   process.env.VERCEL_FRONTEND_URL,
+  process.env.NGROK_URL,
+  process.env.NGROK_URLS,
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
 ]
   .filter(Boolean)
