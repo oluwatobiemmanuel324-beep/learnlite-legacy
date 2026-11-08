@@ -1,6 +1,8 @@
 const SANDBOX_BASE_URL = 'https://sandbox-cashierapi.opayweb.com';
 const PRODUCTION_BASE_URL = 'https://api.opaycheckout.com';
 const CHECKOUT_PATH = '/api/v1/international/cashier/create';
+const LOCAL_MERCHANT_ID = '256626110711702';
+const isLocalDevelopment = () => process.env.NODE_ENV !== 'production';
 
 const getConfig = () => {
   const environment = String(process.env.OPAY_ENV || 'production').toLowerCase() === 'sandbox'
@@ -11,19 +13,21 @@ const getConfig = () => {
     baseUrl: environment === 'sandbox'
       ? SANDBOX_BASE_URL
       : (process.env.OPAY_BASE_URL || PRODUCTION_BASE_URL),
-    merchantId: process.env.OPAY_MERCHANT_ID,
+    merchantId: process.env.OPAY_MERCHANT_ID || (isLocalDevelopment() ? LOCAL_MERCHANT_ID : null),
     publicKey: process.env.OPAY_PUBLIC_KEY || null,
     secretKey: process.env.OPAY_SECRET_KEY,
+    returnUrl: process.env.OPAY_RETURN_URL || (isLocalDevelopment() ? 'http://localhost:5173/payment/callback' : null),
+    callbackUrl: process.env.OPAY_CALLBACK_URL || (isLocalDevelopment() ? 'http://localhost:5000/api/v1/payments/opay-webhook' : null),
   };
 };
 
 export function getMissingOpayConfig() {
-  const { merchantId, secretKey } = getConfig();
+  const { merchantId, secretKey, returnUrl, callbackUrl } = getConfig();
   return [
     !merchantId ? 'OPAY_MERCHANT_ID' : null,
     !secretKey ? 'OPAY_SECRET_KEY' : null,
-    !process.env.OPAY_RETURN_URL ? 'OPAY_RETURN_URL' : null,
-    !process.env.OPAY_CALLBACK_URL ? 'OPAY_CALLBACK_URL' : null,
+    !returnUrl ? 'OPAY_RETURN_URL' : null,
+    !callbackUrl ? 'OPAY_CALLBACK_URL' : null,
   ].filter(Boolean);
 }
 
@@ -65,8 +69,8 @@ export async function createOpayCheckout({
       userPhone: userPhone || '',
       userRequestIp: userRequestIp || '',
       amount: { total: amount, currency: 'NGN' },
-      returnUrl,
-      callbackUrl,
+      returnUrl: returnUrl || config.returnUrl,
+      callbackUrl: callbackUrl || config.callbackUrl,
     }),
   });
 

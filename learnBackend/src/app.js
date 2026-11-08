@@ -1,6 +1,6 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 
 // Import route modules
 import authRoutes from './routes/authRoutes.js';
@@ -19,9 +19,9 @@ import instructorRoadmapRoutes from './routes/instructorRoadmapRoutes.js';
 import marketplaceAdminRoutes from './routes/marketplaceAdminRoutes.js';
 import { instructorRouter, mentorRouter } from './routes/instructorGroupRoutes.js';
 import eliteBuilderRoutes from './routes/eliteBuilderRoutes.js';
+import { handleOpayDepositWebhook } from './controllers/depositWebhookController.js';
 
 const app = express();
-dotenv.config();
 
 const normalizeOrigin = (origin) => {
   try {
@@ -99,6 +99,7 @@ app.use('/api/v1/admin', marketplaceAdminRoutes);                // Admin modera
 app.use('/api/v1/instructor', instructorRouter);                 // Instructor group token & directory
 app.use('/api/v1/mentor/secure-channel', mentorRouter);          // Secure hash-token group channels
 app.use('/api/v1/elite-builder', eliteBuilderRoutes);
+app.post('/api/v1/payments/opay-webhook', handleOpayDepositWebhook);
 
 // Base route test
 app.get('/', (req, res) => {

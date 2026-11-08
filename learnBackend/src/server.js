@@ -1,13 +1,11 @@
+import 'dotenv/config';
 import http from 'http';
 import { Server } from 'socket.io';
-import dotenv from 'dotenv';
 import app from './app.js';
 import { registerChatSocketHandlers } from './sockets/chatSocket.js';
 import { initFeedCron } from './services/feedGenerator.js';
 import { initNewsIngestionCron } from './services/newsIngestionService.js';
 import db from './config/db.js';
-
-dotenv.config();
 
 const server = http.createServer(app);
 const socketOrigins = [
