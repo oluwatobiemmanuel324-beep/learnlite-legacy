@@ -3,33 +3,49 @@ const PRODUCTION_BASE_URL = 'https://api.opaycheckout.com';
 const CHECKOUT_PATH = '/api/v1/international/cashier/create';
 
 const getConfig = () => {
-  const environment = process.env.OPAY_ENV === 'sandbox' ? 'sandbox' : 'production';
+  const environment = String(process.env.OPAY_ENV || 'production').toLowerCase() === 'sandbox'
+    ? 'sandbox'
+    : 'production';
   return {
     environment,
     baseUrl: environment === 'sandbox'
       ? SANDBOX_BASE_URL
       : (process.env.OPAY_BASE_URL || PRODUCTION_BASE_URL),
     merchantId: process.env.OPAY_MERCHANT_ID,
-    publicKey: process.env.OPAY_PUBLIC_KEY,
+    publicKey: process.env.OPAY_PUBLIC_KEY || null,
     secretKey: process.env.OPAY_SECRET_KEY,
   };
 };
 
-export const isOpayConfigured = () => {
-  const { merchantId, publicKey, secretKey } = getConfig();
-  return Boolean(
-    merchantId &&
-    publicKey &&
-    secretKey &&
-    ![merchantId, publicKey, secretKey].some((value) => String(value).includes('your_opay_'))
-  );
-};
+export function getMissingOpayConfig() {
+  const { merchantId, secretKey } = getConfig();
+  return [
+    !merchantId ? 'OPAY_MERCHANT_ID' : null,
+    !secretKey ? 'OPAY_SECRET_KEY' : null,
+    !process.env.OPAY_RETURN_URL ? 'OPAY_RETURN_URL' : null,
+    !process.env.OPAY_CALLBACK_URL ? 'OPAY_CALLBACK_URL' : null,
+  ].filter(Boolean);
+}
 
-export async function createOpayCheckout({ reference, productName, productDesc, amount, returnUrl, callbackUrl, userPhone, userRequestIp }) {
+export const isOpayConfigured = () => getMissingOpayConfig().length === 0;
+
+export async function createOpayCheckout({
+  reference,
+  productName,
+  productDesc,
+  amount,
+  returnUrl,
+  callbackUrl,
+  userPhone,
+  userRequestIp,
+}) {
   const config = getConfig();
-  if (!isOpayConfigured()) {
+  const missing = getMissingOpayConfig();
+  if (missing.length > 0) {
+    console.error('[OPay] Checkout unavailable; missing environment variables:', missing.join(', '));
     const error = new Error('OPay is not configured.');
     error.code = 'OPAY_NOT_CONFIGURED';
+    error.missing = missing;
     throw error;
   }
 
@@ -38,7 +54,7 @@ export async function createOpayCheckout({ reference, productName, productDesc, 
     headers: {
       Authorization: `Bearer ${config.secretKey}`,
       MerchantId: config.merchantId,
-      PublicKey: config.publicKey,
+      ...(config.publicKey ? { PublicKey: config.publicKey } : {}),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
