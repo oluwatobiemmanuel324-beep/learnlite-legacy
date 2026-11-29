@@ -1,17 +1,16 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // Gemini setup (mirrors roadmapRoutes pattern)
 const feedGeminiApiKey = process.env.GEMINI_API_KEY;
 const feedAi = new GoogleGenAI(feedGeminiApiKey ? { apiKey: feedGeminiApiKey } : {});
-const FEED_CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+const FEED_CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-1.5-flash'];
 
 async function callFeedGeminiWithRetry(prompt, retries = 2, delayMs = 1500) {
   let lastError = null;

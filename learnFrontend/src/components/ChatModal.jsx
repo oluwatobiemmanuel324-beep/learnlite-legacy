@@ -12,16 +12,16 @@ export default function ChatModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-transparent backdrop-blur-sm animate-in fade-in duration-200">
       {/* Modal Dialog Container with strict mobile responsiveness */}
-      <div className="bg-[#111b21] border border-slate-800 rounded-3xl max-w-md w-[90%] mx-auto min-w-0 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        
+      <div className="bg-[#111b21] border border-slate-800 rounded-3xl max-w-md w-[90%] mx-auto min-w-0  overflow-hidden flex flex-col max-h-[85vh]">
+
         {/* Header */}
         <div className="bg-[#202c33] p-4 flex items-center justify-between border-b border-slate-800 shrink-0">
           <h3 className="text-sm font-bold text-white truncate">Add new chat</h3>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-all shrink-0 text-sm font-bold"
+            className="w-8 h-8 rounded-full bg-transparent hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-all shrink-0 text-sm font-bold"
             title="Close"
           >
             ✕
@@ -66,7 +66,7 @@ export default function ChatModal({
                 <div
                   key={contact.id}
                   onClick={() => onSelectContact({ ...contact, username: cleanUsername })}
-                  className="flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden p-3 bg-gray-800/60 hover:bg-gray-800/90 rounded-xl border border-gray-700/50 cursor-pointer transition-colors shadow-sm"
+                  className="flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden p-3 bg-transparent hover:bg-transparent rounded-xl border border-gray-700/50 cursor-pointer transition-colors "
                 >
                   {/* Avatar */}
                   <div className="w-10 h-10 rounded-full bg-slate-600/30 flex items-center justify-center text-slate-300 font-bold shrink-0 border border-slate-500/30">

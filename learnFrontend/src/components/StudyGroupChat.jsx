@@ -87,7 +87,7 @@ export default function StudyGroupChat({ userId, userName }) {
 
   if (!activeGroup) {
     return (
-      <div className="w-full max-w-xl mx-auto p-6 bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800 my-4 space-y-6">
+      <div className="w-full max-w-xl mx-auto p-6 bg-transparent text-slate-100 rounded-2xl  border border-slate-800 my-4 space-y-6">
         <div>
           <h2 className="text-xl font-bold">Study Groups & AI Collaboration</h2>
           <p className="text-xs sm:text-sm text-slate-400">Create a collaborative space or join peers using a unique group ID.</p>
@@ -95,7 +95,7 @@ export default function StudyGroupChat({ userId, userName }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Create Group Box */}
-          <div className="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex flex-col justify-between">
+          <div className="p-4 bg-transparent rounded-xl border border-slate-700/50 flex flex-col justify-between">
             <div>
               <h3 className="font-semibold text-sm mb-1">Start New Group</h3>
               <p className="text-xs text-slate-400 mb-4">Generate an isolated room complete with LearnLite AI assistance.</p>
@@ -110,7 +110,7 @@ export default function StudyGroupChat({ userId, userName }) {
           </div>
 
           {/* Join Group Box */}
-          <form onSubmit={handleJoinGroup} className="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex flex-col justify-between">
+          <form onSubmit={handleJoinGroup} className="p-4 bg-transparent rounded-xl border border-slate-700/50 flex flex-col justify-between">
             <div>
               <h3 className="font-semibold text-sm mb-1">Join via Group ID</h3>
               <p className="text-xs text-slate-400 mb-3">Paste the unique string ID shared by your classmate.</p>
@@ -119,7 +119,7 @@ export default function StudyGroupChat({ userId, userName }) {
                 value={joinInput}
                 onChange={(e) => setJoinInput(e.target.value)}
                 placeholder="e.g., grp_8x92nd"
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 mb-2"
+                className="w-full bg-transparent border border-slate-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 mb-2"
                 required
               />
             </div>
@@ -137,9 +137,9 @@ export default function StudyGroupChat({ userId, userName }) {
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto h-[80vh] flex flex-col bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800 my-4 overflow-hidden">
+    <div className="w-full max-w-3xl mx-auto h-[80vh] flex flex-col bg-transparent text-slate-100 rounded-2xl  border border-slate-800 my-4 overflow-hidden">
       {/* Group Header */}
-      <div className="p-4 bg-slate-800/80 border-b border-slate-800 flex justify-between items-center">
+      <div className="p-4 bg-transparent border-b border-slate-800 flex justify-between items-center">
         <div>
           <h3 className="font-bold text-base">{activeGroup.name}</h3>
           <div className="text-xs text-emerald-400 flex items-center gap-2">
@@ -174,12 +174,12 @@ export default function StudyGroupChat({ userId, userName }) {
               <div
                 className={`max-w-[80%] p-3 rounded-2xl text-sm ${
                   isSystem
-                    ? 'bg-slate-800 text-slate-300 text-xs w-full'
+                    ? 'bg-transparent text-slate-300 text-xs w-full'
                     : isAI
-                    ? 'bg-slate-950/80 border border-slate-800/50 text-slate-200'
+                    ? 'bg-transparent border border-slate-800/50 text-slate-200'
                     : msg.sender === userName
                     ? 'bg-emerald-600 text-white rounded-br-none'
-                    : 'bg-slate-800 text-slate-200 rounded-bl-none'
+                    : 'bg-transparent text-slate-200 rounded-bl-none'
                 }`}
               >
                 {msg.text}
@@ -190,13 +190,13 @@ export default function StudyGroupChat({ userId, userName }) {
       </div>
 
       {/* Message Input & AI Prompt Bar */}
-      <form onSubmit={handleSendMessage} className="p-3 bg-slate-800/80 border-t border-slate-800 flex gap-2">
+      <form onSubmit={handleSendMessage} className="p-3 bg-transparent border-t border-slate-800 flex gap-2">
         <input
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Message group or type '@ai' to ask LearnLite AI..."
-          className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+          className="flex-1 bg-transparent border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
         />
         <button
           type="submit"

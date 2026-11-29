@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 import { getOrGenerateCourseRoadmap } from '../services/roadmapService.js';
-
-const prisma = new PrismaClient();
 
 export async function completeOnboarding(req, res) {
   try {

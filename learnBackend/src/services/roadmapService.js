@@ -1,11 +1,9 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 import { GoogleGenAI } from '@google/genai';
 import { searchYouTubeVideos } from './contentService.js';
-
-const prisma = new PrismaClient();
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-const CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+const CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-1.5-flash'];
 
 function generateDefaultQuiz(stageTitle, courseName, stageOrder) {
   const safeStage = stageTitle || `Stage ${stageOrder || 1}`;
@@ -79,10 +77,14 @@ async function generateWithRetry(prompt, retries = 2, delay = 2000) {
   for (let i = 0; i < retries; i++) {
     for (const model of CANDIDATE_MODELS) {
       try {
-        const response = await ai.models.generateContent({
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('AI generation timeout after 6s')), 6000)
+        );
+        const apiPromise = ai.models.generateContent({
           model,
           contents: prompt,
         });
+        const response = await Promise.race([apiPromise, timeoutPromise]);
         if (response?.text) return response;
       } catch (error) {
         lastError = error;

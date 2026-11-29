@@ -6,12 +6,12 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
   const [loadingAI, setLoadingAI] = useState(true);
   const [aiData, setAiData] = useState({
     comprehensiveGuide: stage.description || 'Loading detailed AI guide...',
-    videoRecommendation: { 
-      title: stage.youtubeTitle || `${stage.title} Masterclass`, 
-      channel: 'LearnLite Educational', 
-      embedUrl: stage.youtubeVideoId 
-        ? `https://www.youtube-nocookie.com/embed/${stage.youtubeVideoId}` 
-        : 'https://www.youtube-nocookie.com/embed/kUMe1FH4CHE' 
+    videoRecommendation: {
+      title: stage.youtubeTitle || `${stage.title} Masterclass`,
+      channel: 'LearnLite Educational',
+      embedUrl: stage.youtubeVideoId
+        ? `https://www.youtube-nocookie.com/embed/${stage.youtubeVideoId}`
+        : 'https://www.youtube-nocookie.com/embed/kUMe1FH4CHE'
     },
     questions: [
       { id: 1, question: `Core principle of ${stage.title}?`, options: ['Mastery & Security', 'Bypass checks', 'Ignore logs', 'None'], correct: 0 },
@@ -84,21 +84,21 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn">
-      <div className="bg-slate-900 border border-slate-800 w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        
+      <div className="bg-transparent border border-slate-800 w-full max-w-3xl rounded-3xl  overflow-hidden flex flex-col max-h-[90vh]">
+
         {/* Header */}
-        <div className="px-6 py-5 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
+        <div className="px-6 py-5 bg-transparent border-b border-slate-800 flex justify-between items-center">
           <div>
             <span className="text-xs px-3 py-1 bg-slate-500/10 text-slate-400 font-semibold rounded-full border border-slate-500/20">
               {courseName} Milestone
             </span>
             <h2 className="text-xl font-extrabold text-white mt-1">{stage.title}</h2>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white bg-slate-800/60 p-2 rounded-xl transition">✕</button>
+          <button onClick={onClose} className="text-slate-400 hover:text-white bg-transparent p-2 rounded-xl transition">✕</button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-800 bg-slate-900/50 px-6 gap-6">
+        <div className="flex border-b border-slate-800 bg-transparent px-6 gap-6">
           <button onClick={() => setActiveTab('learn')} className={`py-3 text-xs font-bold border-b-2 transition ${activeTab === 'learn' ? 'border-slate-500 text-slate-400' : 'border-transparent text-slate-400'}`}>
             📖 Gemini AI Guide
           </button>
@@ -117,7 +117,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
           ) : (
             <>
               {activeTab === 'learn' && (
-                <div className="space-y-4 leading-relaxed whitespace-pre-line bg-slate-950 p-6 rounded-2xl border border-slate-800/80">
+                <div className="space-y-4 leading-relaxed whitespace-pre-line bg-transparent p-6 rounded-2xl border border-slate-800/80">
                   {aiData.comprehensiveGuide}
                 </div>
               )}
@@ -125,16 +125,16 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
               {activeTab === 'video' && (
                 <div className="space-y-4">
                   <h3 className="text-base font-bold text-white">Curated YouTube Video Recommendation</h3>
-                  <div className="aspect-video bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex flex-col items-center justify-center relative">
-                    <iframe 
-                      src={aiData.videoRecommendation.embedUrl} 
+                  <div className="aspect-video bg-transparent rounded-2xl border border-slate-800 overflow-hidden flex flex-col items-center justify-center relative">
+                    <iframe
+                      src={aiData.videoRecommendation.embedUrl}
                       title={aiData.videoRecommendation.title}
                       className="w-full h-full absolute inset-0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
                     ></iframe>
                   </div>
-                  <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex justify-between items-center">
+                  <div className="bg-transparent p-4 rounded-xl border border-slate-800 flex justify-between items-center">
                     <div>
                       <h4 className="font-bold text-white text-sm">{aiData.videoRecommendation.title}</h4>
                       <p className="text-xs text-slate-400">{aiData.videoRecommendation.channel}</p>
@@ -149,21 +149,21 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                   {!submitted ? (
                     <div className="space-y-6">
                       <p className="text-slate-400">Complete all questions to verify mastery. Review your answers carefully before submitting.</p>
-                      
+
                       {aiData.questions.map((q, idx) => (
-                        <div key={q.id} className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                        <div key={q.id} className="bg-transparent p-4 rounded-xl border border-slate-800 space-y-3">
                           <h4 className="font-bold text-white text-sm">Q{idx + 1}: {q.question}</h4>
                           <div className="space-y-2">
                             {q.options.map((option, optIdx) => (
-                              <label 
-                                key={optIdx} 
+                              <label
+                                key={optIdx}
                                 className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
-                                  selectedAnswers[q.id] === optIdx ? 'bg-slate-600/20 border-slate-500 text-white font-medium' : 'bg-slate-900 border-slate-800 text-slate-300'
+                                  selectedAnswers[q.id] === optIdx ? 'bg-slate-600/20 border-slate-500 text-white font-medium' : 'bg-transparent border-slate-800 text-slate-300'
                                 }`}
                               >
-                                <input 
-                                  type="radio" 
-                                  name={`question-${q.id}`} 
+                                <input
+                                  type="radio"
+                                  name={`question-${q.id}`}
                                   checked={selectedAnswers[q.id] === optIdx}
                                   onChange={() => handleOptionSelect(q.id, optIdx)}
                                   className="accent-slate-500"
@@ -176,11 +176,11 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                       ))}
 
                       {/* Submit Section with Make Progress Public Toggle */}
-                      <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="bg-transparent p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <label className="flex items-center gap-3 cursor-pointer">
-                          <input 
-                            type="checkbox" 
-                            checked={isPublic} 
+                          <input
+                            type="checkbox"
+                            checked={isPublic}
                             onChange={(e) => setIsPublic(e.target.checked)}
                             className="w-4 h-4 accent-slate-600 rounded"
                           />
@@ -190,7 +190,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                         <button
                           onClick={handleQuizSubmit}
                           disabled={Object.keys(selectedAnswers).length < aiData.questions.length}
-                          className="w-full sm:w-auto px-6 py-3 bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-slate-600/30 transition cursor-pointer"
+                          className="w-full sm:w-auto px-6 py-3 bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-white font-bold rounded-xl  transition cursor-pointer"
                         >
                           Submit Assessment
                         </button>
@@ -225,10 +225,10 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
                       </div>
 
                       <div className="pt-4 flex justify-center gap-4">
-                        <button onClick={() => { setSubmitted(false); setSelectedAnswers({}); }} className="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-xs transition">
+                        <button onClick={() => { setSubmitted(false); setSelectedAnswers({}); }} className="px-6 py-2.5 bg-transparent hover:bg-slate-700 text-white rounded-xl font-bold text-xs transition">
                           Retake Quiz 🔄
                         </button>
-                        <button onClick={onClose} className="px-6 py-2.5 bg-slate-600 hover:bg-slate-500 text-white rounded-xl font-bold text-xs transition shadow-lg shadow-slate-600/30">
+                        <button onClick={onClose} className="px-6 py-2.5 bg-slate-600 hover:bg-slate-500 text-white rounded-xl font-bold text-xs transition ">
                           Return to Roadmap ✨
                         </button>
                       </div>
@@ -241,7 +241,7 @@ export default function StageLearningModal({ stage, courseName, onClose, onCompl
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center text-xs text-slate-500">
+        <div className="px-6 py-4 bg-transparent border-t border-slate-800 flex justify-between items-center text-xs text-slate-500">
           <span>⚡ Reward: +100 XP</span>
           <span>Powered by Google Gemini 2.5 Flash</span>
         </div>

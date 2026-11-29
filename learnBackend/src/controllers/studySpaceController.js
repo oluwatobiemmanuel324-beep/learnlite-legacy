@@ -1,7 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/db.js';
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 export const createStudySpaceResearch = async (req, res) => {

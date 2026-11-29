@@ -15,7 +15,7 @@ export default function CookieBanner({ user }) {
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-slate-700 bg-slate-950/95 p-4 text-slate-200 shadow-2xl backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+    <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-slate-700 bg-transparent p-4 text-slate-200  backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs leading-relaxed text-slate-300">
         LearnLite uses cookies to keep the site working and to support relevant Google AdSense advertising.
         <a href="/privacy" className="ml-1 font-semibold text-slate-200 underline hover:text-white">

@@ -19,14 +19,23 @@ export const handleOpayDepositWebhook = async (req, res) => {
 
     if (status === 'SUCCESS') {
       const isProSubscription = outOrderNo.startsWith('pro_');
-      const isEliteBuilderSubscription = outOrderNo.startsWith('elite_builder_');
+      const isEliteBuilderSubscription = outOrderNo.startsWith('elite_builder_') || outOrderNo.startsWith('eb_');
       const referenceParts = outOrderNo.split('_');
-      const userId = isEliteBuilderSubscription
-        ? referenceParts[2]
-        : (isProSubscription || outOrderNo.startsWith('deposit_'))
+      let userId = isEliteBuilderSubscription
+        ? (referenceParts.length >= 3 ? referenceParts[2] : referenceParts[1])
+        : (isProSubscription || outOrderNo.startsWith('deposit_') || outOrderNo.startsWith('dep_'))
           ? referenceParts[1]
         : null;
       const nairaAmount = Number(amount?.total || amount);
+
+      // Pre-check transaction ledger to resolve userId if needed
+      const existingLedger = await db.walletLedger.findUnique({
+        where: { reference: outOrderNo },
+        include: { wallet: true }
+      });
+      if (existingLedger?.wallet?.userId) {
+        userId = existingLedger.wallet.userId;
+      }
       if (!userId || !Number.isFinite(nairaAmount) || nairaAmount <= 0) {
         return res.status(400).json({ code: '00001', message: 'Invalid payment payload' });
       }

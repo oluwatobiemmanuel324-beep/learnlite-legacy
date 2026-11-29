@@ -4,7 +4,7 @@ export default function WalletDashboard({ userId }) {
   const [wallet, setWallet] = useState({ balance: 0, Ledgers: [] });
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('overview'); // 'overview', 'deposit', 'transfer', 'withdraw'
-  
+
   // Form states
   const [amount, setAmount] = useState('');
   const [recipientEmail, setRecipientEmail] = useState('');
@@ -81,15 +81,15 @@ export default function WalletDashboard({ userId }) {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 py-4">
-      <div className="w-full p-4 sm:p-6 bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800">
-        
+      <div className="w-full p-4 sm:p-6 bg-transparent text-slate-100 rounded-2xl  border border-slate-800">
+
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-slate-800">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold">My Wallet & Balance</h2>
             <p className="text-xs sm:text-sm text-slate-400">Fund your account, share credits with peers, or withdraw to bank.</p>
           </div>
-          <div className="w-full sm:w-auto text-left sm:text-right bg-slate-800/50 sm:bg-transparent p-3 sm:p-0 rounded-xl border border-slate-800 sm:border-0">
+          <div className="w-full sm:w-auto text-left sm:text-right bg-transparent sm:bg-transparent p-3 sm:p-0 rounded-xl border border-slate-800 sm:border-0">
             <span className="text-xs uppercase tracking-wider text-slate-400 block sm:inline">Available Balance</span>
             <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400">₦{wallet.balance?.toLocaleString()}</div>
           </div>
@@ -107,9 +107,9 @@ export default function WalletDashboard({ userId }) {
               key={item.id}
               onClick={() => setTab(item.id)}
               className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-center transition-all ${
-                tab === item.id 
-                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-900/30' 
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                tab === item.id
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-transparent text-slate-300 hover:bg-slate-700'
               }`}
             >
               {item.label}
@@ -127,7 +127,7 @@ export default function WalletDashboard({ userId }) {
                   <p className="text-sm text-slate-500 text-center py-8">No transactions recorded yet.</p>
                 ) : (
                   wallet.Ledgers?.map((item) => (
-                    <div key={item.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 p-3.5 bg-slate-800/60 rounded-xl border border-slate-700/50">
+                    <div key={item.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 p-3.5 bg-transparent rounded-xl border border-slate-700/50">
                       <div>
                         <div className="font-medium text-sm text-slate-200">{item.type}</div>
                         <div className="text-xs text-slate-400">{item.description || item.reference}</div>
@@ -152,7 +152,7 @@ export default function WalletDashboard({ userId }) {
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
                   placeholder="5000"
                   required
                 />
@@ -173,7 +173,7 @@ export default function WalletDashboard({ userId }) {
                   type="email"
                   value={recipientEmail}
                   onChange={(e) => setRecipientEmail(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
                   placeholder="peer@nsuk.edu.ng"
                   required
                 />
@@ -184,7 +184,7 @@ export default function WalletDashboard({ userId }) {
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
                   placeholder="1000"
                   required
                 />
@@ -195,7 +195,7 @@ export default function WalletDashboard({ userId }) {
                   type="text"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
                   placeholder="Study group contribution"
                 />
               </div>
@@ -215,7 +215,7 @@ export default function WalletDashboard({ userId }) {
                   type="text"
                   value={bankCode}
                   onChange={(e) => setBankCode(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
                   placeholder="e.g., 999992 (OPay) or 058 (GTB)"
                   required
                 />
@@ -226,7 +226,7 @@ export default function WalletDashboard({ userId }) {
                   type="text"
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
                   placeholder="10-digit account number"
                   required
                 />
@@ -237,7 +237,7 @@ export default function WalletDashboard({ userId }) {
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500"
                   placeholder="2000"
                   required
                 />

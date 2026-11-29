@@ -263,6 +263,10 @@ export const getInstructorDirectory = async (req, res) => {
         avatarUrl: true,
         bio: true,
         fieldOfStudy: true,
+        selectedBranch: true,
+        honorCertStatus: true,
+        honorTitle: true,
+        honorAwardedAt: true,
         instructorGroup: {
           select: {
             hashToken: true,
@@ -291,6 +295,10 @@ export const getInstructorDirectory = async (req, res) => {
         avatarUrl: u.avatarUrl,
         bio: u.bio,
         fieldOfStudy: u.fieldOfStudy,
+        selectedBranch: u.selectedBranch,
+        honorCertStatus: u.honorCertStatus,
+        honorTitle: u.honorTitle,
+        honorAwardedAt: u.honorAwardedAt,
         group: u.instructorGroup
           ? {
               name: u.instructorGroup.name,

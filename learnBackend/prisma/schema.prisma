@@ -83,6 +83,15 @@ enum LedgerStatus {
   FAILED
 }
 
+enum AdminRole {
+  NONE
+  ROOT_ADMIN
+  CONTENT_ADMIN
+  TRUST_ADMIN
+  GROWTH_WEB_ADMIN
+  AD_CREATIVE_ADMIN
+}
+
 model User {
   id              String    @id @default(uuid())
   fullName        String
@@ -91,6 +100,8 @@ model User {
   password        String?
   role            Role      @default(LEARNER)
   requestedRole   Role?
+  adminRole       AdminRole @default(NONE)
+  hasCompletedOnboarding Boolean @default(true)
   builderStatus   BuilderStatus @default(UNAVAILABLE)
   fieldOfStudy    String?   @db.Text
   languages       String[]  @default([])
@@ -105,6 +116,10 @@ model User {
   isPro           Boolean   @default(false)
   proActivatedAt  DateTime?
   proExpiresAt    DateTime?
+  selectedBranch  String?
+  honorCertStatus String    @default("NONE")
+  honorTitle      String?
+  honorAwardedAt  DateTime?
 
   wallet                   Wallet?
   groupMemberships         GroupMember[]
@@ -138,6 +153,8 @@ model User {
   instructorDeals          GigDeal[]                 @relation("InstructorGigDeals")
   builderDeals             GigDeal[]                 @relation("BuilderGigDeals")
   gigApplications          GigApplication[]           @relation("BuilderGigApplications")
+  auditLogsPerformed       AdminAuditLog[]           @relation("AdminPerformer")
+  queriesReceived          AdminQuery[]              @relation("QueriedAdmin")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -151,6 +168,7 @@ model GigDeal {
   escrowStatus   GigStatus @default(OPEN)
   rawVideoUrl    String?
   deliveredAssets Json?
+  disputeNote    String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   instructor     User      @relation("InstructorGigDeals", fields: [instructorId], references: [id], onDelete: Cascade)
@@ -183,6 +201,10 @@ model Wallet {
   balance          Int            @default(0) // Token balance / Naira equivalent
   coinBalance      Int            @default(0) // Internal marketplace Coins (1 Coin = ₦10,000 anchor)
   royaltiesBalance Int            @default(0) // Creator royalties (1,000 Royalties = 1 Coin = ₦10,000)
+  isFrozen         Boolean        @default(false)
+  freezeReason     String?
+  frozenBy         String?
+  frozenAt         DateTime?
   Ledgers          WalletLedger[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -557,6 +579,8 @@ model Post {
   mediaType     String? // "VIDEO" | "IMAGE" | "TEXT"
   isAiGenerated Boolean    @default(false)
   isAnonymous   Boolean    @default(false)
+  isAdminPost   Boolean    @default(false)
+  isPinned      Boolean    @default(false)
   viralityScore Float      @default(0.0)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @default(now()) @updatedAt
@@ -601,3 +625,62 @@ model ProfileView {
   visitor        User     @relation("Visitor", fields: [visitorId], references: [id], onDelete: Cascade)
   createdAt      DateTime @default(now())
 }
+
+model SkillBranch {
+  id          String   @id @default(uuid())
+  parentSkill String   // e.g., "Tailoring & Sewing", "Cybersecurity"
+  branchName  String   // e.g., "Agbada Embroidery", "Penetration Testing"
+  createdBy   String?  // User ID or "ADMIN"
+  isVerified  Boolean  @default(false)
+  usageCount  Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@unique([parentSkill, branchName])
+}
+
+model AdminAuditLog {
+  id          String       @id @default(uuid())
+  adminId     String
+  admin       User         @relation("AdminPerformer", fields: [adminId], references: [id], onDelete: Cascade)
+  adminRole   AdminRole
+  actionType  String
+  targetId    String
+  reason      String
+  createdAt   DateTime     @default(now())
+  queries     AdminQuery[]
+}
+
+model AdminQuery {
+  id             String        @id @default(uuid())
+  auditLogId     String
+  auditLog       AdminAuditLog @relation(fields: [auditLogId], references: [id], onDelete: Cascade)
+  queriedAdminId String
+  queriedAdmin   User          @relation("QueriedAdmin", fields: [queriedAdminId], references: [id], onDelete: Cascade)
+  question       String
+  response       String?
+  status         String        @default("PENDING") // PENDING, ANSWERED, CLEARED
+  createdAt      DateTime      @default(now())
+}
+
+model WebsitePromoBlock {
+  id              String   @id @default(uuid())
+  sectionKey      String   @unique
+  headline        String
+  subheadline     String
+  highlightedData Json
+  updatedBy       String
+  updatedAt       DateTime @updatedAt
+}
+
+model AdCampaign {
+  id           String   @id @default(uuid())
+  platform     String   // META, GOOGLE, TIKTOK
+  hookHeadline String
+  primaryCopy  String   @db.Text
+  scriptBrief  String   @db.Text
+  targetNiche  String
+  status       String   @default("DRAFT") // DRAFT, EXPORTED
+  createdBy    String
+  createdAt    DateTime @default(now())
+}
+

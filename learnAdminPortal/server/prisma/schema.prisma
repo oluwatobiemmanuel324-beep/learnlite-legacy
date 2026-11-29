@@ -1,0 +1,163 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum AdminRole {
+  NONE
+  ROOT_ADMIN
+  CONTENT_ADMIN
+  TRUST_ADMIN
+  GROWTH_WEB_ADMIN
+  AD_CREATIVE_ADMIN
+}
+
+enum HonorStatus {
+  NONE
+  DEMO
+  REGISTERED
+}
+
+model User {
+  id                     String          @id @default(uuid())
+  email                  String          @unique
+  fullName               String
+  avatarUrl              String?
+  userType               String          @default("LEARNER")
+  adminRole              AdminRole       @default(NONE)
+  hasCompletedOnboarding Boolean         @default(true)
+  fieldOfStudy           String?
+  selectedBranch         String?
+  isPro                  Boolean         @default(false)
+  honorCertStatus        HonorStatus     @default(NONE)
+  honorTitle             String?
+  honorAwardedAt         DateTime?
+  password               String?
+  createdAt              DateTime        @default(now())
+
+  wallet                 Wallet?
+  posts                  Post[]
+  roadmaps               Roadmap[]
+  auditLogsPerformed     AdminAuditLog[] @relation("AdminPerformer")
+  queriesReceived        AdminQuery[]    @relation("QueriedAdmin")
+}
+
+model SkillBranch {
+  id          String   @id @default(uuid())
+  parentSkill String
+  branchName  String
+  createdBy   String?
+  isVerified  Boolean  @default(false)
+  usageCount  Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@unique([parentSkill, branchName])
+}
+
+model Roadmap {
+  id          String   @id @default(uuid())
+  title       String
+  courseName  String
+  branchName  String?
+  creatorId   String?
+  creator     User?    @relation(fields: [creatorId], references: [id])
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Post {
+  id          String   @id @default(uuid())
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  field       String
+  content     String
+  mediaUrl    String?
+  mediaType   String?
+  isAdminPost Boolean  @default(false)
+  isPinned    Boolean  @default(false)
+  likesCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Wallet {
+  id           String    @id @default(uuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id])
+  balance      Float     @default(0.0)
+  isFrozen     Boolean   @default(false)
+  freezeReason String?
+  frozenBy     String?
+  frozenAt     DateTime?
+}
+
+model GigDeal {
+  id           String   @id @default(uuid())
+  instructorId String
+  builderId    String
+  title        String
+  amount       Float
+  escrowStatus String   @default("OPEN")
+  rawVideoUrl  String?
+  disputeNote  String?
+  createdAt    DateTime @default(now())
+}
+
+model SupportTicket {
+  id        String   @id @default(uuid())
+  userId    String
+  subject   String
+  message   String
+  status    String   @default("OPEN")
+  reply     String?
+  createdAt DateTime @default(now())
+}
+
+model AdminAuditLog {
+  id          String       @id @default(uuid())
+  adminId     String
+  admin       User         @relation("AdminPerformer", fields: [adminId], references: [id])
+  adminRole   AdminRole
+  actionType  String
+  targetId    String
+  reason      String
+  createdAt   DateTime     @default(now())
+  queries     AdminQuery[]
+}
+
+model AdminQuery {
+  id             String        @id @default(uuid())
+  auditLogId     String
+  auditLog       AdminAuditLog @relation(fields: [auditLogId], references: [id])
+  queriedAdminId String
+  queriedAdmin   User          @relation("QueriedAdmin", fields: [queriedAdminId], references: [id])
+  question       String
+  response       String?
+  status         String        @default("PENDING")
+  createdAt      DateTime      @default(now())
+}
+
+model WebsitePromoBlock {
+  id              String   @id @default(uuid())
+  sectionKey      String   @unique
+  headline        String
+  subheadline     String
+  highlightedData Json
+  updatedBy       String
+  updatedAt       DateTime @updatedAt
+}
+
+model AdCampaign {
+  id           String   @id @default(uuid())
+  platform     String
+  hookHeadline String
+  primaryCopy  String
+  scriptBrief  String
+  targetNiche  String
+  status       String   @default("DRAFT")
+  createdBy    String
+  createdAt    DateTime @default(now())
+}

@@ -65,9 +65,11 @@ export default function RoleSelectModal({ onComplete }) {
     } catch (requestError) {
       const status = requestError.response?.status;
       if (status === 401 || status === 403) {
+        // Stale/expired token — clear everything and reload to Login
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.replace('/login');
+        sessionStorage.clear();
+        window.location.replace('/');
         return;
       }
       setError(requestError.response?.data?.message || 'Unable to save your role. Please try again.');
@@ -78,7 +80,7 @@ export default function RoleSelectModal({ onComplete }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl sm:p-8">
+      <div className="w-full max-w-2xl rounded-2xl border border-slate-700 bg-transparent p-6  sm:p-8">
         <h2 className="text-center text-2xl font-bold text-white">Choose Your Path</h2>
         <p className="mb-8 mt-2 text-center text-sm text-slate-400">This sets your experience on LearnLite.</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -90,7 +92,7 @@ export default function RoleSelectModal({ onComplete }) {
               className={`flex flex-col items-center gap-3 rounded-xl border p-6 text-center transition-all ${
                 selected === role.id
                   ? 'border-emerald-500 bg-emerald-500/10 ring-2 ring-emerald-500'
-                  : 'border-slate-700 bg-slate-800 hover:border-slate-500'
+                  : 'border-slate-700 bg-transparent hover:border-slate-500'
               }`}
             >
               <role.icon className="h-10 w-10 text-slate-300" aria-hidden="true" />
@@ -109,8 +111,8 @@ export default function RoleSelectModal({ onComplete }) {
                 </button>
               ))}
             </div>
-            <input value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="Skill domain, e.g. Cybersecurity" className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
-            <label className="block rounded-lg border border-dashed border-slate-700 bg-slate-950 px-3 py-3 text-xs text-slate-400">
+            <input value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="Skill domain, e.g. Cybersecurity" className="w-full rounded-lg border border-slate-700 bg-transparent px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
+            <label className="block rounded-lg border border-dashed border-slate-700 bg-transparent px-3 py-3 text-xs text-slate-400">
               <span className="mb-2 block font-semibold text-slate-300">CV / portfolio document (optional)</span>
               <input
                 type="file"

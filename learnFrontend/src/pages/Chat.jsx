@@ -89,10 +89,10 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
     setInputText('');
 
     try {
-      const isAIPrompt = currentInput.startsWith('@ai') || 
-                          currentInput.toLowerCase().includes('@learnlite') || 
+      const isAIPrompt = currentInput.startsWith('@ai') ||
+                          currentInput.toLowerCase().includes('@learnlite') ||
                           currentInput.toLowerCase().includes('learnlite ai');
-      
+
       if (isAIPrompt) {
         const cleanPrompt = currentInput.replace(/@ai|@learnlite/gi, '').trim();
         const res = await fetch('/api/chat/ai-tutor', {
@@ -111,10 +111,10 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-slate-900 text-slate-100 rounded-2xl shadow-xl border border-slate-800 my-4 overflow-hidden relative">
-      
+    <div className="w-full max-w-xl mx-auto bg-transparent text-slate-100 rounded-2xl  border border-slate-800 my-4 overflow-hidden relative">
+
       {/* Inbox Header */}
-      <div className="p-4 bg-slate-800/90 border-b border-slate-800 flex justify-between items-center">
+      <div className="p-4 bg-transparent border-b border-slate-800 flex justify-between items-center">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-emerald-600/30 text-emerald-400 flex items-center justify-center font-bold text-sm border border-emerald-500/30">
             {groups.length}
@@ -129,7 +129,7 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
               onClick={handleCreateGroup}
               disabled={loading}
               title="Create Study Group"
-              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-medium transition-all shadow-lg shadow-emerald-900/20"
+              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-medium transition-all "
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -168,14 +168,14 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
             <input
               type="text"
               placeholder="Search or start new chat..."
-              className="w-full bg-slate-800/80 border border-slate-700/60 rounded-xl px-4 py-2.5 text-sm text-slate-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              className="w-full bg-transparent border border-slate-700/60 rounded-xl px-4 py-2.5 text-sm text-slate-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
             />
           </div>
 
           {/* Genuine Dynamic Chat List or Blank Default State */}
           {groups.length === 0 ? (
             <div className="py-12 text-center space-y-2">
-              <div className="w-12 h-12 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center mx-auto text-xl">
+              <div className="w-12 h-12 rounded-full bg-transparent text-slate-400 flex items-center justify-center mx-auto text-xl">
                 💬
               </div>
               <h3 className="text-sm font-semibold text-slate-300">No active chats yet</h3>
@@ -189,7 +189,7 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
                 <div
                   key={grp.id}
                   onClick={() => setActiveGroup(grp)}
-                  className="flex items-center gap-3 p-3 bg-slate-800/40 hover:bg-slate-800/80 rounded-xl cursor-pointer transition-colors border border-slate-700/30"
+                  className="flex items-center gap-3 p-3 bg-transparent hover:bg-transparent rounded-xl cursor-pointer transition-colors border border-slate-700/30"
                 >
                   <div className="w-10 h-10 rounded-full bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center font-bold text-emerald-400">
                     {grp.name[0] || 'G'}
@@ -208,9 +208,9 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
         </div>
       ) : (
         <div className="h-[70vh] flex flex-col">
-          <div className="p-3 bg-slate-800/50 border-b border-slate-800 text-xs text-emerald-400 flex justify-between items-center">
+          <div className="p-3 bg-transparent border-b border-slate-800 text-xs text-emerald-400 flex justify-between items-center">
             <span className="truncate pr-2">Group: {activeGroup.name}</span>
-            <span className="shrink-0 font-mono text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">ID: {activeGroup.id || activeGroup.uniqueId}</span>
+            <span className="shrink-0 font-mono text-[11px] bg-transparent px-2 py-0.5 rounded text-slate-300">ID: {activeGroup.id || activeGroup.uniqueId}</span>
           </div>
 
           {/* Messages Stream */}
@@ -219,11 +219,11 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
               <div key={index} className={`flex flex-col ${msg.sender === userName ? 'items-end' : 'items-start'}`}>
                 <span className="text-[10px] text-slate-400 mb-0.5">{msg.sender}</span>
                 <div className={`max-w-[80%] p-3 rounded-2xl text-sm ${
-                  msg.sender === userName 
-                    ? 'bg-emerald-600 text-white rounded-br-none' 
+                  msg.sender === userName
+                    ? 'bg-emerald-600 text-white rounded-br-none'
                     : msg.sender === 'LearnLite AI'
-                    ? 'bg-slate-950 border border-slate-800 text-slate-200 rounded-bl-none'
-                    : 'bg-slate-800 text-slate-200 rounded-bl-none'
+                    ? 'bg-transparent border border-slate-800 text-slate-200 rounded-bl-none'
+                    : 'bg-transparent text-slate-200 rounded-bl-none'
                 }`}>
                   {msg.text}
                 </div>
@@ -232,13 +232,13 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
           </div>
 
           {/* Input Form */}
-          <form onSubmit={handleSendMessage} className="p-3 bg-slate-800/90 border-t border-slate-800 flex gap-2">
+          <form onSubmit={handleSendMessage} className="p-3 bg-transparent border-t border-slate-800 flex gap-2">
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Message group or tag '@learnlite' for AI..."
-              className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+              className="flex-1 bg-transparent border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
             />
             <button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">
               Send
@@ -249,8 +249,8 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
 
       {/* Join Group Modal Popup */}
       {showJoinModal && (
-        <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <form onSubmit={handleJoinGroupSubmit} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+        <div className="absolute inset-0 bg-transparent backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <form onSubmit={handleJoinGroupSubmit} className="bg-transparent border border-slate-800 rounded-2xl p-6 max-w-sm w-full  space-y-4">
             <div>
               <h3 className="text-base font-bold mb-1">Join Study Group</h3>
               <p className="text-xs text-slate-400">Enter the unique group ID string provided by a collaborator.</p>
@@ -260,14 +260,14 @@ export default function Chat({ userId = 'user_123', userName = 'Student' }) {
               value={joinIdInput}
               onChange={(e) => setJoinIdInput(e.target.value)}
               placeholder="e.g., grp_abc123 or UUID"
-              className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500"
+              className="w-full bg-transparent border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500"
               required
             />
             <div className="flex gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => { setShowJoinModal(false); setJoinIdInput(''); }}
-                className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-sm font-medium transition-colors"
+                className="flex-1 bg-transparent hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-sm font-medium transition-colors"
               >
                 Cancel
               </button>

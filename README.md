@@ -1,10 +1,10 @@
-# 📚 LearnLite — Edutainment Student Hub
+#  LearnLite — Edutainment Student Hub
 
 > A full-stack AI-powered educational platform combining personalised learning roadmaps, real-time peer collaboration, feed-based edutainment, and an integrated student wallet system.
 
 ---
 
-## 🏗️ Architecture Overview
+##  Architecture Overview
 
 ```
 learnFrontend/          React 18 + Vite + Tailwind CSS
@@ -33,7 +33,7 @@ learnBackend/           Node.js + Express + Prisma ORM
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -109,7 +109,7 @@ The frontend Vite proxy is configured to forward `/api/*` requests to `http://lo
 
 ---
 
-## 📡 API Route Specifications
+##  API Route Specifications
 
 ### Auth (`/api/auth`)
 
@@ -295,38 +295,38 @@ Handles student support ticket lifecycle: creation, responses, status updates.
 
 ---
 
-## 🧩 Key Features
+##  Key Features
 
-### 🗺️ AI-Powered Learning Roadmaps
+###  AI-Powered Learning Roadmaps
 - Dynamic roadmap generation per course using Google Gemini
 - 5-type interactive stage quizzes (Single, Multiple, True/False, Fill-in-blank, Drag-drop)
 - Embedded YouTube tutorials (privacy-enhanced `youtube-nocookie.com`)
 - Sliding tab view: Curriculum & Video / Practice Quiz
 - Exam-style countdown timer with auto-submit
 
-### 🏠 Home Edutainment Feed
+###  Home Edutainment Feed
 - **AI Trivia Posts:** LearnLite AI auto-publishes interactive concept posts with clickable quiz polls
 - **User Video Clips:** Short educational video uploads with in-feed player
 - Like, comment, and share on all posts
 
-### 💬 Real-time Messaging
+###  Real-time Messaging
 - WhatsApp-inspired group study rooms via Socket.io
 - `@learnlite` AI tag triggers instant AI tutoring response
 - Direct messages (1-on-1 peer chats)
 - LearnLite AI direct message channel
 
-### 👤 Google SSO Authentication
+###  Google SSO Authentication
 - Single Sign-On only — no email/password forms
 - JWT session (10-minute idle timeout with activity detection)
 
-### 💼 Student Wallet
-- Upkeep loan / thrift savings
+###  Student Wallet
+- thrift savings
 - P2P gifting between students
 - Transaction ledger
 
 ---
 
-## 📁 Database Models (Prisma Schema)
+##  Database Models (Prisma Schema)
 
 | Model | Description |
 |---|---|
@@ -347,7 +347,7 @@ Handles student support ticket lifecycle: creation, responses, status updates.
 
 ---
 
-## 🛠️ Development Scripts
+##  Development Scripts
 
 ```bash
 # Backend
@@ -367,7 +367,7 @@ npx prisma generate       # Regenerate client after schema changes
 
 ---
 
-## 🔐 Security Notes
+##  Security Notes
 
 - JWT tokens stored in `localStorage` (10-minute idle timeout auto-logout)
 - Google OAuth token verified server-side via `google-auth-library`
@@ -377,7 +377,7 @@ npx prisma generate       # Regenerate client after schema changes
 
 ---
 
-## 🚢 Deployment Checklist
+##  Deployment Checklist
 
 - [ ] Set all `.env` variables in production environment
 - [ ] Run `npx prisma db push` against production database

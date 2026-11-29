@@ -1,9 +1,8 @@
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 // Helper to map reliable educational fallback videos by course keyword if needed
@@ -77,7 +76,7 @@ router.post('/generate-stage-content', async (req, res) => {
     `;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash', // Updated to active model version
+      model: 'gemini-3.8-flash',
       contents: prompt,
     });
 

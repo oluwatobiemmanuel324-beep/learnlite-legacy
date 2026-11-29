@@ -1,35 +1,46 @@
-import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import express from 'express';
 import { 
+  getUserGroups, 
   getGroupMessages, 
   sendMessage, 
-  getUserGroups, 
   queryBotDirect 
 } from '../controllers/chatController.js';
-import { AIMemoryEngine } from '../services/aiMemoryEngine.js';
 import { protect } from '../middlewares/authMiddleware.js';
+import db from '../config/db.js';
+import { AIMemoryEngine } from '../services/aiMemoryEngine.js';
 
-const router = Router();
-const prisma = new PrismaClient();
+const router = express.Router();
 
-// POST /api/chat/groups — Create a new StudyGroup and add creator as member
+// POST /api/chat/groups — Create a new study group
 router.post('/groups', async (req, res) => {
   try {
     const { userId, groupName } = req.body;
-    if (!userId || !groupName || !String(groupName).trim()) {
-      return res.status(400).json({ success: false, error: 'userId and groupName are required.' });
+    if (!groupName || !groupName.trim()) {
+      return res.status(400).json({ success: false, error: 'groupName is required' });
     }
 
-    const name = String(groupName).trim();
+    const name = groupName.trim();
+    let creatorId = userId;
+    if (!creatorId) {
+      const firstUser = await db.user.findFirst({ select: { id: true } });
+      creatorId = firstUser ? firstUser.id : null;
+    }
 
-    const group = await prisma.studyGroup.create({
+    if (!creatorId) {
+      return res.status(400).json({ success: false, error: 'A valid userId or registered user is required to create a group.' });
+    }
+
+    const group = await db.group.create({
       data: {
         name,
+        createdById: creatorId,
         members: {
-          connect: { id: userId }
+          connect: { id: creatorId }
         }
       },
-      include: { members: { select: { id: true, fullName: true } } }
+      include: {
+        members: { select: { id: true, fullName: true, avatarUrl: true, role: true } }
+      }
     });
 
     return res.status(201).json({ success: true, group });
@@ -39,30 +50,32 @@ router.post('/groups', async (req, res) => {
   }
 });
 
-// POST /api/chat/groups/join — Join an existing StudyGroup by uniqueId (matched against id or name)
+// POST /api/chat/groups/join — Join an existing study group
 router.post('/groups/join', async (req, res) => {
   try {
-    const { userId, uniqueId } = req.body;
-    if (!userId || !uniqueId) {
-      return res.status(400).json({ success: false, error: 'userId and uniqueId are required.' });
+    const { userId, groupId } = req.body;
+    if (!groupId) {
+      return res.status(400).json({ success: false, error: 'groupId is required.' });
     }
 
-    // Match by exact id first, then fall back to name contains
-    let group = await prisma.studyGroup.findUnique({ where: { id: uniqueId } });
-    if (!group) {
-      group = await prisma.studyGroup.findFirst({
-        where: { name: { contains: uniqueId, mode: 'insensitive' } }
-      });
-    }
+    const group = await db.group.findUnique({
+      where: { id: groupId }
+    });
 
     if (!group) {
       return res.status(404).json({ success: false, error: 'Study group not found.' });
     }
 
-    const updated = await prisma.studyGroup.update({
-      where: { id: group.id },
+    let joiningUserId = userId;
+    if (!joiningUserId) {
+      const firstUser = await db.user.findFirst({ select: { id: true } });
+      joiningUserId = firstUser ? firstUser.id : null;
+    }
+
+    const updated = await db.group.update({
+      where: { id: groupId },
       data: {
-        members: { connect: { id: userId } }
+        members: joiningUserId ? { connect: { id: joiningUserId } } : undefined
       },
       include: { members: { select: { id: true, fullName: true } } }
     });
@@ -74,26 +87,33 @@ router.post('/groups/join', async (req, res) => {
   }
 });
 
-// POST /api/chat/ai-tutor — Direct 1-on-1 AI Tutoring for LearnLite AI chat
+// POST /api/chat/ai-tutor — Direct 1-on-1 AI Tutoring using real LLM API
 router.post('/ai-tutor', async (req, res) => {
   try {
-    const { prompt, userId } = req.body;
+    const { prompt, userId, history } = req.body;
     if (!prompt || !String(prompt).trim()) {
       return res.status(400).json({ success: false, error: 'Prompt is required.' });
     }
     const cleanPrompt = String(prompt).replace(/@learnlite/gi, '').trim() || String(prompt).trim();
+
     const reply = await AIMemoryEngine.generateBotResponse(
       'direct-tutoring',
       userId || 'student',
       cleanPrompt,
-      { includeQuiz: /@learnlite/i.test(String(prompt)) }
+      {
+        includeQuiz: /@learnlite/i.test(String(prompt)),
+        history: Array.isArray(history) ? history : [],
+      }
     );
+
     return res.status(200).json({ success: true, reply });
   } catch (error) {
     console.error('[Chat] POST /ai-tutor error:', error.message);
-    return res.status(200).json({
-      success: true,
-      reply: `I'm here to help with your learning! Regarding "${prompt}": Focus on understanding the core concept, practical code examples, and security best practices. You can also explore customized roadmaps in the Explore tab or ask me to explain any roadmap stage.`
+    // Honest diagnostic error response instead of fake canned replies
+    return res.status(502).json({
+      success: false,
+      error: error.message || 'AI tutor service encountered an upstream issue.',
+      message: 'LearnLite AI is temporarily unable to reach the generative model. Please try again in a moment.'
     });
   }
 });

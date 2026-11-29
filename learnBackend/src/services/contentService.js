@@ -53,7 +53,7 @@ Return strictly valid JSON:
 `;
 
   try {
-    for (const model of ['gemini-3.8-flash', 'gemini-3.6-flash']) {
+    for (const model of ['gemini-3.8-flash', 'gemini-1.5-flash']) {
       try {
         const response = await ai.models.generateContent({
           model,
@@ -108,7 +108,7 @@ Return strictly valid JSON:
 `;
 
   try {
-    for (const model of ['gemini-3.8-flash', 'gemini-3.6-flash']) {
+    for (const model of ['gemini-3.8-flash', 'gemini-1.5-flash']) {
       try {
         const response = await ai.models.generateContent({
           model,

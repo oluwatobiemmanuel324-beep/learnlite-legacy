@@ -1,3 +1,6 @@
+import dns from 'node:dns';
+dns.setDefaultResultOrder('ipv4first');
+
 import 'dotenv/config';
 import http from 'http';
 import { Server } from 'socket.io';
@@ -34,8 +37,8 @@ initFeedCron();
 initNewsIngestionCron();
 
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT} 🚀`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT} (0.0.0.0) 🚀`);
 });
 
 process.on('unhandledRejection', (reason, promise) => {

@@ -149,15 +149,15 @@ export default function PulseFeed({
         {[1, 2, 3].map((i) => (
           <div key={i} className="space-y-3 border-b border-slate-800/60 px-4 py-5 animate-pulse sm:px-5">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-slate-800" />
+              <div className="w-9 h-9 rounded-full bg-transparent" />
               <div className="space-y-1.5">
-                <div className="h-3 w-28 bg-slate-800 rounded" />
-                <div className="h-2.5 w-16 bg-slate-800 rounded" />
+                <div className="h-3 w-28 bg-transparent rounded" />
+                <div className="h-2.5 w-16 bg-transparent rounded" />
               </div>
             </div>
-            <div className="h-4 w-3/4 bg-slate-800 rounded" />
-            <div className="h-3 w-full bg-slate-800 rounded" />
-            <div className="h-3 w-5/6 bg-slate-800 rounded" />
+            <div className="h-4 w-3/4 bg-transparent rounded" />
+            <div className="h-3 w-full bg-transparent rounded" />
+            <div className="h-3 w-5/6 bg-transparent rounded" />
           </div>
         ))}
       </div>
@@ -175,7 +175,7 @@ export default function PulseFeed({
     <div className="w-full">
       {/* Quick Community Post Input Bar */}
       <form onSubmit={handleGenerate} className="flex gap-3 border-b border-slate-800/60 px-4 py-3.5 sm:px-5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 text-sm font-bold text-white">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-transparent text-sm font-bold text-white">
           {userAvatar ? <img src={userAvatar} alt={`${userName} avatar`} className="h-full w-full object-cover" /> : userName.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
@@ -188,10 +188,10 @@ export default function PulseFeed({
           />
           <div className="mt-2 flex items-center justify-between border-t border-slate-800/50 pt-2">
             <div className="flex items-center gap-1 text-slate-500">
-              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-slate-300" title="Attach media" aria-label="Attach media">
+              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-transparent hover:text-slate-300" title="Attach media" aria-label="Attach media">
                 <Paperclip size={15} />
               </button>
-              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-slate-800 hover:text-slate-300" title="Add video" aria-label="Add video">
+              <button type="button" className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-transparent hover:text-slate-300" title="Add video" aria-label="Add video">
                 <Video size={15} />
               </button>
             </div>
@@ -214,11 +214,11 @@ export default function PulseFeed({
 
           return (
             <div key={post.id}>
-            <article className="overflow-hidden border-b border-slate-800/60 bg-transparent">
+            <article className="border-b border-slate-800/80 p-4 transition-colors hover:bg-slate-900/30 sm:px-5">
               {/* Header */}
-              <div className="flex items-center justify-between px-4 py-3.5 sm:px-5">
+              <div className="flex items-center justify-between pb-3.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-sm border border-slate-700 overflow-hidden">
+                  <div className="w-9 h-9 rounded-full bg-transparent flex items-center justify-center text-sm border border-slate-700 overflow-hidden">
                     {post.avatar}
                   </div>
                   <div>
@@ -244,7 +244,7 @@ export default function PulseFeed({
               </div>
 
               {/* Content Box */}
-              <div className="space-y-2.5 px-4 pb-4 text-left">
+              <div className="space-y-2.5 pb-4 text-left">
                 {post.headline && (
                   <h3 className="text-base font-bold text-white leading-snug">{post.headline}</h3>
                 )}
@@ -253,7 +253,7 @@ export default function PulseFeed({
                 )}
 
                 {post.takeaway && (
-                  <div className="border-l-2 border-slate-500 bg-slate-950/50 p-3 space-y-1">
+                  <div className="space-y-1 border-l border-slate-700 pl-3">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Key Takeaway</span>
                     <p className="text-xs text-slate-300 leading-normal">{post.takeaway}</p>
                   </div>
@@ -275,7 +275,7 @@ export default function PulseFeed({
                           onClick={() =>
                             alert(opt === post.quiz.answer ? '🎯 Correct! +10 XP added to your student profile!' : `❌ Incorrect. The correct answer is: ${post.quiz.answer}`)
                           }
-                          className="text-xs bg-slate-950 hover:bg-slate-600/30 text-slate-300 border border-slate-800 p-2.5 rounded-xl text-center font-medium transition-all hover:border-slate-500/50"
+                          className="text-xs bg-transparent hover:bg-slate-600/30 text-slate-300 border border-slate-800 p-2.5 rounded-xl text-center font-medium transition-all hover:border-slate-500/50"
                         >
                           {opt}
                         </button>
@@ -287,7 +287,7 @@ export default function PulseFeed({
 
               {/* Practical User Video Clip Player */}
               {post.media?.type === 'video' && post.media.url && (
-                <div className="mx-4 mb-4 overflow-hidden rounded-xl border border-slate-800 bg-black">
+                <div className="mb-4 overflow-hidden border border-slate-800 bg-black">
                   {/(youtube\.com|youtu\.be)/i.test(post.media.url) ? (
                     <iframe
                       src={post.media.url.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
@@ -311,30 +311,30 @@ export default function PulseFeed({
 
               {/* User Image Media */}
               {post.media?.type === 'image' && post.media.url && (
-                <div className="mx-4 mb-4 overflow-hidden rounded-xl border border-slate-800">
+                <div className="mb-4 overflow-hidden border border-slate-800">
                   <img src={post.media.url} alt={post.headline || 'Post media'} className="w-full object-cover max-h-72" />
                 </div>
               )}
 
               {/* Action Bar */}
-              <div className="flex items-center justify-between border-t border-slate-800/40 px-4 py-3 text-slate-400">
+              <div className="flex items-center justify-between border-t border-slate-800/60 pt-3 text-slate-400">
                 <div className="flex items-center gap-5">
-                  <button onClick={() => toggleLike(post.id)} className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-rose-500 transition-colors">
+                  <button onClick={() => toggleLike(post.id)} className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-transparent hover:text-rose-500 transition-colors">
                     <Heart size={16} fill={isLiked ? 'currentColor' : 'none'} />
                     <span className="text-xs font-semibold text-slate-300">{post.likes + (isLiked ? 1 : 0)}</span>
                   </button>
 
-                  <button className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-slate-900 hover:text-slate-400 transition-colors">
+                  <button className="flex min-h-10 min-w-14 items-center justify-center gap-1.5 rounded-full hover:bg-transparent hover:text-slate-400 transition-colors">
                     <MessageCircle size={16} />
                     <span className="text-xs font-semibold text-slate-300">{post.comments}</span>
                   </button>
 
-                  <button onClick={() => alert('Shared to Community Peer Hub!')} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-slate-400 transition-colors">
+                  <button onClick={() => alert('Shared to Community Peer Hub!')} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-transparent hover:text-slate-400 transition-colors">
                     <Send size={16} />
                   </button>
                 </div>
 
-                <button onClick={() => toggleSave(post.id)} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-slate-900 hover:text-white transition-colors">
+                <button onClick={() => toggleSave(post.id)} className="flex min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-transparent hover:text-white transition-colors">
                   <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} />
                 </button>
               </div>

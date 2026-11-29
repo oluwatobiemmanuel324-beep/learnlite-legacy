@@ -42,8 +42,8 @@ export default function Login({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white p-4">
-      <div className="bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700 w-full max-w-sm text-center space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-transparent text-white p-4">
+      <div className="bg-transparent p-8 rounded-2xl  border border-slate-700 w-full max-w-sm text-center space-y-6">
 
         {/* Logo & Branding */}
         <div className="space-y-3">
@@ -78,7 +78,10 @@ export default function Login({ onLoginSuccess }) {
           ) : (
             <GoogleLogin
               onSuccess={handleGoogleSuccess}
-              onError={() => setError('Google Sign-In was cancelled or failed.')}
+              onError={() => {
+                setLoading(false);
+                setError('Google Sign-In was cancelled or failed.');
+              }}
               theme="filled_black"
               shape="pill"
               text="signin_with"

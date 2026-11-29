@@ -1,30 +1,41 @@
 import https from 'node:https';
+import crypto from 'node:crypto';
 
-const OPAY_SANDBOX_BASE_URL = 'https://sandbox-cashierapi.opaycheckout.com';
+export const generateOpaySignature = (data, secretKey) => {
+  return crypto
+    .createHmac('sha512', secretKey)
+    .update(JSON.stringify(data))
+    .digest('hex');
+};
+
+const OPAY_SANDBOX_BASE_URL = 'https://testapi.opaycheckout.com';
 const OPAY_PRODUCTION_BASE_URL = 'https://cashierapi.opaycheckout.com';
-const CHECKOUT_PATH = '/api/v1/international/cashier/create';
+const OPAY_CHECKOUT_PATH = '/api/v1/international/cashier/create';
 const LOCAL_MERCHANT_ID = '256626110711702';
+const LOCAL_RETURN_URL = 'http://localhost:5173/payment/callback';
+const LOCAL_CALLBACK_URL = 'http://localhost:5000/api/v1/payments/opay-webhook';
+
 const isLocalDevelopment = () => process.env.NODE_ENV !== 'production';
 
-const getConfig = () => {
+function getRuntimeConfig() {
+  // Resolve environment variables only when a checkout request is initialized.
   const environment = String(process.env.OPAY_ENV || 'production').toLowerCase() === 'sandbox'
     ? 'sandbox'
     : 'production';
+  const useLocalFallbacks = isLocalDevelopment();
   return {
     environment,
-    baseUrl: environment === 'sandbox'
-      ? OPAY_SANDBOX_BASE_URL
-      : (process.env.OPAY_BASE_URL || OPAY_PRODUCTION_BASE_URL),
-    merchantId: process.env.OPAY_MERCHANT_ID || (isLocalDevelopment() ? LOCAL_MERCHANT_ID : null),
-    publicKey: process.env.OPAY_PUBLIC_KEY || null,
+    checkoutUrl: `${environment === 'sandbox' ? OPAY_SANDBOX_BASE_URL : OPAY_PRODUCTION_BASE_URL}${OPAY_CHECKOUT_PATH}`,
+    merchantId: process.env.OPAY_MERCHANT_ID || (useLocalFallbacks ? LOCAL_MERCHANT_ID : null),
+    publicKey: process.env.OPAY_PUBLIC_KEY || process.env.OPAY_SECRET_KEY,
     secretKey: process.env.OPAY_SECRET_KEY,
-    returnUrl: process.env.OPAY_RETURN_URL || (isLocalDevelopment() ? 'http://localhost:5173/payment/callback' : null),
-    callbackUrl: process.env.OPAY_CALLBACK_URL || (isLocalDevelopment() ? 'http://localhost:5000/api/v1/payments/opay-webhook' : null),
+    returnUrl: process.env.OPAY_RETURN_URL || (useLocalFallbacks ? LOCAL_RETURN_URL : null),
+    callbackUrl: process.env.OPAY_CALLBACK_URL || (useLocalFallbacks ? LOCAL_CALLBACK_URL : null),
   };
-};
+}
 
 export function getMissingOpayConfig() {
-  const { merchantId, secretKey, returnUrl, callbackUrl } = getConfig();
+  const { merchantId, secretKey, returnUrl, callbackUrl } = getRuntimeConfig();
   return [
     !merchantId ? 'OPAY_MERCHANT_ID' : null,
     !secretKey ? 'OPAY_SECRET_KEY' : null,
@@ -41,6 +52,8 @@ function requestWithHttpsAgent(endpointUrl, options) {
     const request = https.request(endpoint, {
       method: options.method,
       headers: options.headers,
+      family: 4,
+      timeout: 15000,
       agent: new https.Agent({ keepAlive: true }),
     }, (response) => {
       const chunks = [];
@@ -62,12 +75,33 @@ function requestWithHttpsAgent(endpointUrl, options) {
     });
 
     request.on('error', reject);
-    request.write(options.body);
+    request.on('timeout', () => {
+      request.destroy();
+      reject(new Error(`HTTPS request timed out after 15000ms: ${endpointUrl}`));
+    });
+    if (options.body) {
+      request.write(options.body);
+    }
     request.end();
   });
 }
 
-export async function createOpayCheckout({
+function createMockCheckout(returnUrl) {
+  const mockReference = `MOCK_OPAY_${Date.now()}`;
+  const mockReturnUrl = `${returnUrl || LOCAL_RETURN_URL}?status=SUCCESS&reference=${mockReference}`;
+
+  console.warn('[OPay Network Alert] Falling back to Mock Checkout Mode for beta testing.');
+  return {
+    code: '00000',
+    message: 'SUCCESS (MOCK)',
+    data: {
+      cashierUrl: mockReturnUrl,
+      reference: mockReference,
+    },
+  };
+}
+
+export async function initializeOpayCheckout({
   reference,
   productName,
   productDesc,
@@ -77,8 +111,20 @@ export async function createOpayCheckout({
   userPhone,
   userRequestIp,
 }) {
-  const config = getConfig();
-  const missing = getMissingOpayConfig();
+  const config = getRuntimeConfig();
+  const missing = [
+    !config.merchantId ? 'OPAY_MERCHANT_ID' : null,
+    !config.publicKey && !config.secretKey ? 'OPAY_PUBLIC_KEY / OPAY_SECRET_KEY' : null,
+    !config.returnUrl ? 'OPAY_RETURN_URL' : null,
+    !config.callbackUrl ? 'OPAY_CALLBACK_URL' : null,
+  ].filter(Boolean);
+
+  const mockEnabled = process.env.OPAY_MOCK === 'true';
+  if (mockEnabled) {
+    console.warn('[OPay] OPAY_MOCK=true detected, generating mock checkout.');
+    return createMockCheckout(returnUrl || config.returnUrl);
+  }
+
   if (missing.length > 0) {
     console.error('[OPay] Checkout unavailable; missing environment variables:', missing.join(', '));
     const error = new Error('OPay is not configured.');
@@ -87,71 +133,82 @@ export async function createOpayCheckout({
     throw error;
   }
 
-  const endpointUrl = `${config.baseUrl}${process.env.OPAY_CHECKOUT_PATH || CHECKOUT_PATH}`;
-  const requestOptions = {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.secretKey}`,
-      MerchantId: config.merchantId,
-      ...(config.publicKey ? { PublicKey: config.publicKey } : {}),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      reference,
-      mchShortName: process.env.OPAY_MERCHANT_NAME || 'LearnLite',
-      productName,
-      productDesc,
-      userPhone: userPhone || '',
-      userRequestIp: userRequestIp || '',
-      amount: { total: amount, currency: 'NGN' },
-      returnUrl: returnUrl || config.returnUrl,
-      callbackUrl: callbackUrl || config.callbackUrl,
-    }),
-  };
-
-  let response;
-  try {
-    response = await fetch(endpointUrl, requestOptions);
-  } catch (error) {
-    console.error('[OPay Detailed Fetch Error]', {
-      message: error.message,
-      cause: error.cause,
-      code: error.code,
-      endpoint: endpointUrl,
-    });
-
-    try {
-      console.warn('[OPay] Retrying checkout request with the HTTPS agent fallback');
-      response = await requestWithHttpsAgent(endpointUrl, requestOptions);
-    } catch (fallbackError) {
-      console.error('[OPay HTTPS Agent Error]', {
-        message: fallbackError.message,
-        cause: fallbackError.cause,
-        code: fallbackError.code,
-        endpoint: endpointUrl,
-      });
-      error.fallbackError = fallbackError.message;
-      throw error;
-    }
-  }
-
-  const payload = await response.json().catch(() => ({}));
-  console.log('[OPay] Checkout response', {
-    environment: config.environment,
-    reference,
-    status: response.status,
-    code: payload.code,
-  });
-
-  if (!response.ok || (payload.code && payload.code !== '00000')) {
-    const error = new Error(payload.message || 'OPay checkout failed.');
-    error.code = 'OPAY_CHECKOUT_FAILED';
-    error.payload = payload;
+  const numericAmount = Number(amount);
+  if (!Number.isSafeInteger(numericAmount) || numericAmount <= 0) {
+    const error = new Error('OPay checkout amount must be a positive whole number of NGN.');
+    error.code = 'OPAY_INVALID_AMOUNT';
     throw error;
   }
 
-  return payload;
+  const endpointUrl = config.checkoutUrl;
+  const payload = {
+    country: 'NG',
+    reference,
+    amount: { total: numericAmount, currency: 'NGN' },
+    returnUrl: returnUrl || config.returnUrl,
+    callbackUrl: callbackUrl || config.callbackUrl,
+    product: {
+      name: productName || 'LearnLite Pro',
+      description: productDesc || 'LearnLite Pro monthly subscription',
+    },
+    userPhone: userPhone || undefined,
+    userRequestIp: userRequestIp || undefined,
+  };
+
+  // Compute HMAC-SHA512 signature
+  const signature = generateOpaySignature(payload, config.secretKey || config.publicKey);
+
+  const authHeader = `Bearer ${config.publicKey || config.secretKey}`;
+  const requestOptions = {
+    method: 'POST',
+    headers: {
+      Authorization: authHeader,
+      MerchantId: config.merchantId,
+      Signature: signature,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  };
+
+  console.log('[OPay Request URL]:', endpointUrl);
+  console.log('[OPay Request Body]:', JSON.stringify(payload, null, 2));
+  console.log('[OPay Signature]:', signature);
+
+  let response;
+  try {
+    // Prefer native HTTPS agent with IPv4 resolution to prevent DNS/IPv6 routing hangs
+    response = await requestWithHttpsAgent(endpointUrl, requestOptions);
+  } catch (agentError) {
+    console.warn('[OPay] HTTPS agent failed, attempting global fetch fallback:', agentError.message);
+    try {
+      response = await fetch(endpointUrl, requestOptions);
+    } catch (fetchError) {
+      console.error('[OPay Detailed Fetch Error]:', {
+        message: fetchError.message,
+        stack: fetchError.stack,
+        cause: fetchError.cause,
+        code: fetchError.code,
+        endpoint: endpointUrl,
+      });
+      fetchError.agentError = agentError.message;
+      throw fetchError;
+    }
+  }
+
+  const responseData = await response.json().catch(() => ({}));
+  console.log('[OPay API Response]:', JSON.stringify(responseData, null, 2));
+
+  if (!response.ok || (responseData.code && responseData.code !== '00000')) {
+    const error = new Error(responseData.message || 'OPay checkout failed.');
+    error.code = 'OPAY_CHECKOUT_FAILED';
+    error.payload = responseData;
+    throw error;
+  }
+
+  return responseData;
 }
+
+export const createOpayCheckout = initializeOpayCheckout;
 
 export function logOpayWebhook(reference, payload) {
   console.log('[OPay] Webhook received', {

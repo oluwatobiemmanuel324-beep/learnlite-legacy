@@ -1,8 +1,7 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // Send Direct Message (Text + Media Attachments)
 router.post('/messages', async (req, res) => {

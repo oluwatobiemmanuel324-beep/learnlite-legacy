@@ -1,41 +1,85 @@
 import { GoogleGenAI } from '@google/genai';
-import { PrismaClient } from '@prisma/client';
+import db from '../config/db.js';
 
-const db = new PrismaClient();
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+let aiClient = null;
+if (process.env.GEMINI_API_KEY) {
+  try {
+    aiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  } catch (err) {
+    console.error('[AIMemoryEngine] Failed to initialize GoogleGenAI client:', err.message);
+  }
+}
 
-// Supported models with fallback
-const AI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
+// Production-verified models available under current API key quota
+const AI_MODELS = [
+  'gemini-flash-lite-latest',
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-3.8-flash',
+];
 
 const LEARN_LITE_SYSTEM_INSTRUCTION =
-  'You are LearnLite AI, an encouraging and intelligent AI study companion built into the LearnLite edutainment platform. Always identify yourself as LearnLite AI. Provide concise, clear, and engaging explanations for educational and technical topics.';
+  `You are LearnLite AI, a friendly, encouraging, and deeply knowledgeable AI study companion and academic tutor on the LearnLite edutainment platform.
+Your mission is to help learners, instructors, and builders master technology, software engineering, cybersecurity, data science, and academic subjects.
 
-async function callAI(prompt, systemInstruction = LEARN_LITE_SYSTEM_INSTRUCTION) {
-  let lastError;
+Guidelines:
+1. Always maintain the LearnLite AI persona.
+2. For greetings or casual conversation, respond warmly, naturally, and concisely without canned boilerplates.
+3. For academic, conceptual, or technical questions, provide clear, structured, and substantive explanations with core definitions, bullet points, and real-world context where helpful.
+4. When conversation history is provided, maintain conversational continuity so follow-up questions understand context.
+5. Never output fake apologies or canned disclaimers unless an actual system error has occurred.`;
+
+/**
+ * Call the real Google Generative AI API across verified available models.
+ * Throws a descriptive error if the API key is missing, unauthorized, or quota-exhausted
+ * so the system never returns a silent fake answer.
+ */
+async function callGenerativeAI(prompt, systemInstruction = LEARN_LITE_SYSTEM_INSTRUCTION) {
+  if (!process.env.GEMINI_API_KEY || !aiClient) {
+    throw new Error('GEMINI_API_KEY is not configured on the server. Please check server environment settings.');
+  }
+
+  let lastError = null;
+
   for (const model of AI_MODELS) {
     try {
       const config = {};
       if (systemInstruction) {
         config.systemInstruction = systemInstruction;
       }
-      const response = await ai.models.generateContent({ model, contents: prompt, config });
-      if (response?.text) return response.text.trim();
+      const response = await aiClient.models.generateContent({
+        model,
+        contents: prompt,
+        config,
+      });
+
+      if (response?.text && response.text.trim().length > 0) {
+        return response.text.trim();
+      }
     } catch (err) {
       lastError = err;
-      console.warn(`[AIMemoryEngine] Model '${model}' failed:`, err.message);
+      const errMsg = err?.message || String(err);
+      console.warn(`[AIMemoryEngine] Generative model '${model}' attempt failed:`, errMsg.substring(0, 200));
+
+      // If key is invalid, fail fast
+      if (errMsg.includes('API_KEY_INVALID') || errMsg.includes('PERMISSION_DENIED')) {
+        throw new Error('Generative AI authorization failed: Invalid API key.');
+      }
     }
   }
 
-  // Graceful conversational fallback always maintaining LearnLite AI persona
-  return `Hello! I am LearnLite AI, your study companion on LearnLite. Regarding your query: always focus on strong architectural foundations, defensive validation, and iterative practice. What specific part would you like to explore next?`;
+  // If all models failed, throw descriptive error - NO FAKE CANNED REPLIES
+  const failureReason = lastError?.message || 'Unknown upstream provider error';
+  throw new Error(`Generative AI provider unavailable: ${failureReason}`);
 }
 
 export class AIMemoryEngine {
   /**
-   * Fetch the last 5 messages of the conversation thread as context
+   * Fetch recent conversation messages to maintain conversational context
    */
-  static async getShortTermMemory(groupId, limit = 5) {
-    if (!groupId) return 'No previous messages in this conversation thread.';
+  static async getShortTermMemory(groupId, limit = 6) {
+    if (!groupId || groupId === 'direct-tutoring') return [];
     try {
       const messages = await db.message.findMany({
         where: { groupId },
@@ -43,82 +87,110 @@ export class AIMemoryEngine {
         take: limit,
         include: { sender: { select: { fullName: true } } },
       });
-      if (messages.length === 0) return 'No previous messages in this thread.';
-      return messages.reverse().map((msg) => `${msg.isBot ? 'LearnLite AI' : (msg.sender?.fullName || 'User')}: ${msg.content}`).join('\n');
+      return messages.reverse().map((msg) => ({
+        sender: msg.isBot ? 'LearnLite AI' : (msg.sender?.fullName || 'Student'),
+        text: msg.content,
+      }));
     } catch (e) {
-      return 'Context thread unavailable.';
+      return [];
     }
   }
 
   static async getWorkingMemory(groupId) {
-    if (!groupId) return 'General Study';
+    if (!groupId || groupId === 'direct-tutoring') return null;
     try {
       const memory = await db.groupMemory.findUnique({ where: { groupId } });
-      if (!memory) return 'No previous working context established.';
+      if (!memory) return null;
       return `Active Topic: ${memory.activeTopic || 'General Study'}\nKey Concepts: ${memory.summary || 'None'}`;
     } catch (e) {
-      return 'General Study';
+      return null;
     }
   }
 
   static async getLongTermUserMemory(userId) {
-    if (!userId) return 'New student profile.';
+    if (!userId || userId === 'student') return null;
     try {
       const profile = await db.userMemoryProfile.findUnique({ where: { userId } });
-      if (!profile) return 'New student with no long-term profile history.';
+      if (!profile) return null;
       return `Known Weaknesses: ${profile.weaknessAreas?.join(', ') || 'None'}\nMastered Concepts: ${profile.masteredTopics?.join(', ') || 'None'}`;
     } catch (e) {
-      return 'New student profile.';
+      return null;
+    }
+  }
+
+  static async updateWorkingMemory(groupId, userPrompt, botReply) {
+    if (!groupId || groupId === 'direct-tutoring') return;
+    try {
+      // Ensure group exists before upserting group memory
+      const groupExists = await db.group.findUnique({ where: { id: groupId } });
+      if (!groupExists) return;
+
+      await db.groupMemory.upsert({
+        where: { groupId },
+        update: {
+          activeTopic: userPrompt.slice(0, 50),
+          summary: botReply.slice(0, 150),
+        },
+        create: {
+          groupId,
+          activeTopic: userPrompt.slice(0, 50),
+          summary: botReply.slice(0, 150),
+        },
+      });
+    } catch (e) {
+      // Ignore background memory persistence failure
     }
   }
 
   /**
-   * Generates response incorporating system persona and the last 5 messages of conversation context
+   * Main entrypoint for generating tutor responses using real AI
    */
-  static async generateBotResponse(groupId, userId, promptText, { includeQuiz = false } = {}) {
-    const [last5MessagesContext, working, longTerm] = await Promise.all([
-      this.getShortTermMemory(groupId, 5),
+  static async generateBotResponse(groupId, userId, promptText, { includeQuiz = false, history = [] } = {}) {
+    const cleanText = String(promptText).replace(/@learnlite|@ai/gi, '').trim() || String(promptText).trim();
+
+    // Gather thread context
+    let contextMessages = [];
+    if (Array.isArray(history) && history.length > 0) {
+      contextMessages = history.slice(-6);
+    } else {
+      contextMessages = await this.getShortTermMemory(groupId, 6);
+    }
+
+    const [working, longTerm] = await Promise.all([
       this.getWorkingMemory(groupId),
       this.getLongTermUserMemory(userId),
     ]);
 
-    const contextPrompt = `Context of the last 5 messages in this conversation thread:
----
-${last5MessagesContext}
----
+    const formattedHistory = contextMessages
+      .map((m) => `${m.sender || 'User'}: ${m.text || m.content || ''}`)
+      .join('\n');
 
-Current User Message: "${promptText}"
-
-Respond accurately to this educational discussion as LearnLite AI. Keep your answer concise (2-4 clear sentences) unless an in-depth code/technical breakdown is requested.
-${includeQuiz ? 'Because the student tagged @learnlite, finish with one short multiple-choice quiz question and clearly identify the correct answer after the options.' : ''}`;
-
-    const botMessage = await callAI(contextPrompt, LEARN_LITE_SYSTEM_INSTRUCTION);
-
-    if (groupId) {
-      this.updateWorkingMemory(groupId, promptText, botMessage).catch(() => {});
+    let fullPrompt = '';
+    if (formattedHistory) {
+      fullPrompt += `Recent Conversation History:\n${formattedHistory}\n\n`;
     }
-    return botMessage;
-  }
-
-  static async updateWorkingMemory(groupId, userQuery, botReply) {
-    if (!groupId) return;
-    try {
-      const currentMemory = await db.groupMemory.findUnique({ where: { groupId } });
-      const updatePrompt = `Summarize the following student-AI exchange in 1-2 sentences to retain as study context:
-User: "${userQuery}"
-LearnLite AI: "${botReply}"
-Previous context: "${currentMemory?.summary || 'None'}"
-Return only the updated summary.`;
-
-      const summaryText = await callAI(updatePrompt, 'You are an accurate text summarizer.');
-
-      await db.groupMemory.upsert({
-        where: { groupId },
-        update: { summary: summaryText, activeTopic: userQuery.slice(0, 60) },
-        create: { groupId, summary: summaryText, activeTopic: 'Study Session' },
-      });
-    } catch (e) {
-      // Non-critical background task
+    if (working) {
+      fullPrompt += `Working Study Focus:\n${working}\n\n`;
     }
+    if (longTerm) {
+      fullPrompt += `Student Profile Details:\n${longTerm}\n\n`;
+    }
+
+    fullPrompt += `User Message: "${cleanText}"\n\n`;
+    fullPrompt += `Please respond directly to the student as LearnLite AI.`;
+    if (includeQuiz) {
+      fullPrompt += `\nSince the student tagged @learnlite, conclude with a brief, relevant multiple-choice quiz question with options and the correct answer stated clearly.`;
+    }
+
+    // Call the real Generative AI provider
+    const botReply = await callGenerativeAI(fullPrompt, LEARN_LITE_SYSTEM_INSTRUCTION);
+
+    if (groupId && groupId !== 'direct-tutoring') {
+      this.updateWorkingMemory(groupId, cleanText, botReply).catch(() => {});
+    }
+
+    return botReply;
   }
 }
+
+export default AIMemoryEngine;

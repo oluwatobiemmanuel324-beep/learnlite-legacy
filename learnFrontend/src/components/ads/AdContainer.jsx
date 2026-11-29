@@ -43,7 +43,7 @@ export default function AdContainer({ type = 'inFeed', user }) {
   if (!isEligible || !hasConsent || !adSlot) return null;
 
   return (
-    <aside className={`relative my-4 bg-slate-950 border border-slate-800/80 rounded-xl p-3 ${type === 'sidebar' ? 'min-h-[250px]' : 'min-h-[90px]'}`} aria-label="Sponsored advertisement">
+    <aside className={`relative my-4 bg-transparent border border-slate-800/80 rounded-xl p-3 ${type === 'sidebar' ? 'min-h-[250px]' : 'min-h-[90px]'}`} aria-label="Sponsored advertisement">
       <span className="absolute right-3 top-2 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Sponsored</span>
       <ins
         className="adsbygoogle block pt-4"

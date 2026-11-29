@@ -1,12 +1,11 @@
 import express from 'express';
 import dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 import { GoogleGenAI } from '@google/genai';
 
 dotenv.config();
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // 1. Gemini SDK Initialization & Verification
 const geminiApiKey = process.env.GEMINI_API_KEY;
@@ -17,7 +16,7 @@ if (!geminiApiKey) {
 const ai = new GoogleGenAI(geminiApiKey ? { apiKey: geminiApiKey } : {});
 
 // Supported active Gemini models with fallback sequence
-const CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+const CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-1.5-flash'];
 
 /**
  * Resilient Gemini invocation helper that handles temporary 503/high-demand spikes

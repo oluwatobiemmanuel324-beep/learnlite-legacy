@@ -1,8 +1,7 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // GET all roadmaps and stages (Clean fetch, no on-the-fly seeding conflicts)
 router.get('/topics', async (req, res) => {

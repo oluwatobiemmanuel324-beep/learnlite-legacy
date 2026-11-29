@@ -46,7 +46,10 @@ export const activateProSubscription = async (userId, reference = `pro_${userId}
 
 export const initiateProCheckout = async (req, res) => {
   const userId = req.user.id;
-  const reference = `pro_${userId}_${Date.now()}`;
+  // OPay limits reference length to [1~50] chars.
+  // 'pro_' (4) + UUID (36) + '_' (1) + base36 timestamp (<=8) = 49 chars maximum.
+  const shortTimestamp = Date.now().toString(36);
+  const reference = `pro_${userId}_${shortTimestamp}`;
   try {
     const wallet = await db.wallet.upsert({ where: { userId }, update: {}, create: { userId } });
     await db.walletLedger.create({
@@ -70,10 +73,12 @@ export const initiateProCheckout = async (req, res) => {
       returnUrl: process.env.OPAY_RETURN_URL,
       callbackUrl: process.env.OPAY_CALLBACK_URL,
     });
-    return res.status(201).json({
+    const cashierUrl = payload.data?.cashierUrl || payload.cashierUrl || null;
+    return res.status(200).json({
       success: true,
       reference,
-      checkoutUrl: payload.data?.cashierUrl || payload.cashierUrl || null,
+      cashierUrl,
+      checkoutUrl: cashierUrl,
     });
   } catch (error) {
     console.error('[OPay checkout] Initialization failed:', error.message);

@@ -1,7 +1,5 @@
 import cron from 'node-cron';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../config/db.js';
 const SYSTEM_EMAIL = 'system-news@learnlite.app';
 const normalize = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 const DEFAULT_COURSE = normalize(process.env.NEWS_DEFAULT_COURSE || 'CYBERSECURITY').toUpperCase();

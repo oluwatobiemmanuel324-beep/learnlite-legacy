@@ -1,17 +1,16 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // Gemini setup for AI Companion Feed Fallback
 const geminiApiKey = process.env.GEMINI_API_KEY;
 const ai = new GoogleGenAI(geminiApiKey ? { apiKey: geminiApiKey } : {});
-const CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
+const CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-1.5-flash'];
 
 async function generateAiFallbackTrivia(topicName = 'Tech & Engineering') {
   const prompt = `You are LearnLite AI, an encouraging and intelligent AI study companion built into the LearnLite edutainment platform.

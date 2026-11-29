@@ -5,10 +5,10 @@ export const Logo = ({ className = "w-12 h-12", showText = true }) => {
   return (
     <div className="flex items-center gap-3">
       {/* Check if logo image exists in public folder, otherwise render styled SVG brand badge */}
-      <img 
-        src="/logo.png" 
-        alt="LearnLite Logo" 
-        className={`${className} object-contain rounded-xl shadow-md`}
+      <img
+        src="/logo.png"
+        alt="LearnLite Logo"
+        className={`${className} object-contain rounded-xl `}
         onError={(e) => {
           // Fallback SVG Icon if /logo.png is missing
           e.target.style.display = 'none';
@@ -17,7 +17,7 @@ export const Logo = ({ className = "w-12 h-12", showText = true }) => {
           }
         }}
       />
-      <div className={`hidden ${className} bg-slate-600 rounded-xl items-center justify-center font-bold text-white text-xl shadow-lg border border-slate-400/30`}>
+      <div className={`hidden ${className} bg-slate-600 rounded-xl items-center justify-center font-bold text-white text-xl  border border-slate-400/30`}>
         <BookOpen size={22} aria-hidden="true" />
       </div>
       {showText && (

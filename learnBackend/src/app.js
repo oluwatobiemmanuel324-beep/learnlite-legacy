@@ -17,8 +17,11 @@ import feedRoutes from './routes/feedRoutes.js';
 import postRoutes from './routes/postRoutes.js';
 import instructorRoadmapRoutes from './routes/instructorRoadmapRoutes.js';
 import marketplaceAdminRoutes from './routes/marketplaceAdminRoutes.js';
+import adminRoutes from './routes/admin/adminRoutes.js';
+import publicShowcaseRoutes from './routes/admin/publicShowcaseRoutes.js';
 import { instructorRouter, mentorRouter } from './routes/instructorGroupRoutes.js';
 import eliteBuilderRoutes from './routes/eliteBuilderRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
 import { handleOpayDepositWebhook } from './controllers/depositWebhookController.js';
 
 const app = express();
@@ -81,6 +84,19 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Lightweight Database & System Health Check
+app.get(['/api/health', '/api/v1/health'], async (req, res) => {
+  const { pingDatabase } = await import('./config/db.js');
+  const dbStatus = await pingDatabase(3000);
+  const status = dbStatus.ok ? 200 : 503;
+  return res.status(status).json({
+    status: dbStatus.ok ? 'healthy' : 'degraded',
+    database: dbStatus.ok ? 'connected' : 'unreachable',
+    error: dbStatus.error || null,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Mount Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -92,13 +108,17 @@ app.use('/api/v1/wallet', walletRoutes);
 app.use('/api/v1/wallet', coinRoutes);                        // Coins & OPay deposit
 app.use('/api/v1/support', supportRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/study-groups', chatRoutes); // Backward compatibility for legacy study-groups components
 app.use('/api/feed', feedRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/v1/instructor/roadmaps', instructorRoadmapRoutes); // Instructor roadmap CRUD
-app.use('/api/v1/admin', marketplaceAdminRoutes);                // Admin moderation panel
+app.use('/api/v1/admin/marketplace', marketplaceAdminRoutes);                // Legacy marketplace admin panel
+app.use('/api/v1/admin', adminRoutes);                               // Unified governance admin routes
+app.use('/api/v1/public', publicShowcaseRoutes);                     // Public growth showcase routes
 app.use('/api/v1/instructor', instructorRouter);                 // Instructor group token & directory
 app.use('/api/v1/mentor/secure-channel', mentorRouter);          // Secure hash-token group channels
 app.use('/api/v1/elite-builder', eliteBuilderRoutes);
+app.use('/api/v1/payments', paymentRoutes);
 app.post('/api/v1/payments/opay-webhook', handleOpayDepositWebhook);
 
 // Base route test

@@ -1,8 +1,6 @@
 import jwt from 'jsonwebtoken';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 import { AIMemoryEngine } from '../services/aiMemoryEngine.js';
-
-const prisma = new PrismaClient();
 
 export const registerChatSocketHandlers = (io) => {
   // Socket authentication middleware

@@ -1,10 +1,8 @@
 import cron from 'node-cron';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../config/db.js';
 import { getOrGenerateCourseRoadmap } from './roadmapService.js';
 import { generateMicroFeedPost, fetchEducationalNews } from './contentService.js';
 import { runEngagementScoringCron } from './coinService.js';
-
-const prisma = new PrismaClient();
 
 export const initFeedCron = () => {
   // ── Engagement Scoring & Royalty Disbursement (daily at midnight) ──────────
